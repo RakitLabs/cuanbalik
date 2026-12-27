@@ -1,56 +1,66 @@
-# Affiliate marketplace expansion backlog
+# Affiliate marketplace expansion
 
-Status: backlog only — not enabled in production.
+Status: TikTok Smart Link routing is enabled in **experimental mode**. TikTok commission attribution/reconciliation is **not verified**. Shopee, Lazada, and Blibli remain the established active marketplaces. Tokopedia remains backlog-only.
 
-## Current production scope (keep unchanged)
+## Established production marketplaces (unchanged)
 
 - Shopee affiliate program ID: `11393331057`
 - Lazada affiliate program ID: `493630302`
 - Blibli affiliate program ID: `6a7b694de0bc110921e8e46a`
 
-Do not add TikTok or Tokopedia to marketplace selectors, link generation, Smart Link routing, or production database configuration until the corresponding official affiliate accounts are active and their tracking requirements have been verified.
+Their existing selectors, affiliate configuration, host rules, and redirect behavior must remain unchanged.
 
-## Future configuration shape: `affiliate_configs`
+## TikTok Shop — experimental
 
-When the next marketplace is approved, prefer a data-driven configuration record rather than hard-coding marketplace IDs across UI and routing code. Proposed fields:
+- Affiliate reference ID: `7719901176270963732`
+- UI label: **TikTok Shop — Eksperimental (belum terverifikasi rekonsiliasi komisi)**
+- Smart Link and batch link generation: enabled for controlled testing.
+- `affiliate_configs.is_active`: `true` (routing enabled).
+- `affiliate_configs.commission_verified`: `false` (commission reconciliation not verified).
+- Use only the creator's official affiliate/share link copied from TikTok Shop. A normal product URL may not carry affiliate attribution.
+- CuanBalik records its own redirect click; this is not proof that TikTok attributed a sale or will pay commission.
 
-| Field | Purpose |
-| --- | --- |
-| `id` | UUID primary key |
-| `marketplace` | Stable internal key, e.g. `tiktok` or `tokopedia` |
-| `affiliate_program_id` | Official program/account identifier |
-| `display_name` | User-facing marketplace name |
-| `is_enabled` | Explicit activation gate; default false |
-| `tracking_mode` | Documented tracking/link-generation mechanism |
-| `allowed_hosts` | Reviewed HTTPS destination hostnames for this marketplace |
-| `created_at`, `updated_at` | Audit timestamps |
+Official TikTok materials describe shareable, trackable affiliate links and creator-side performance reporting:
+- [TikTok Shop Partner Center — Affiliate integration](https://partner.tiktokshop.com/docv2/page/affiliate-integration)
+- [TikTok Shop — Sharable affiliate links for creators](https://seller-us.tiktok.com/university/essay?knowledge_id=4308436637255466)
 
-Security and rollout requirements:
+### TikTok Worker allowlist
 
-1. Keep secrets/API credentials out of this table; store them only in a secrets manager or protected environment variables.
-2. Do not enable a marketplace until the official affiliate account is active, the program ID is confirmed, and sample affiliate links have been validated.
-3. UI availability and backend routing must both check the same enabled configuration; hiding a selector alone is not an access control.
-4. Only exact official HTTPS hosts and their intended subdomains may be allowlisted. Do not accept arbitrary redirect hosts or user-supplied allowlist entries.
-5. Add tests for valid short links, lookalike domains, wrong-marketplace hosts, non-HTTPS URLs, and tracking/click attribution before enabling traffic.
+Only these exact HTTPS hostnames are accepted for TikTok routing:
 
-## Future Worker allowlist proposal (not deployed)
+- `tiktok.com`
+- `www.tiktok.com`
+- `shop.tiktok.com`
+- `vt.tiktok.com`
+- `vm.tiktok.com`
 
-Candidate hosts to research and verify with official program documentation before any production change:
+TikTok validation is exact-host only (no wildcard or suffix matching), rejects URL credentials, and rejects non-default ports. HTTP URLs and lookalike hosts such as `tiktok.com.example.org` are rejected. The Worker calls `resolve_tracking_click` before destination validation and redirect so the click is recorded first.
 
-- TikTok Shop: no host approved yet.
-- Tokopedia: no host approved yet.
+The host list is intentionally narrow. Add another TikTok hostname only after verifying it against official TikTok Shop affiliate documentation and a real affiliate-link redirect chain; do not infer hosts from arbitrary submitted URLs.
 
-Do not guess or pre-authorize domains. Once official affiliate links are issued, capture their real redirect chains, confirm ownership and purpose of each hostname, then add only the minimum required hosts to the Worker allowlist in a separate reviewed change.
+### Experimental limitations
 
-## Activation checklist
+1. TikTok commission rates and reconciliation against exported order reports have not been verified for this account.
+2. No automated TikTok link generation or commission import is claimed by this release.
+3. The affiliate reference ID is configuration metadata; it does not rewrite a normal product URL into a commission-bearing link.
+4. Keep TikTok cashback/commission amounts out of approved/paid reporting until order attribution and reconciliation are validated.
+5. The UI must retain the experimental warning anywhere TikTok links are generated.
 
-- [ ] Official affiliate account active and approved.
-- [ ] Program ID verified from the affiliate dashboard.
-- [ ] Official link-generation and attribution rules documented.
-- [ ] Sample links and redirect chain verified.
-- [ ] Exact HTTPS destination hosts reviewed.
-- [ ] `affiliate_configs` migration and seed prepared with `is_enabled = false`.
-- [ ] UI, link generator, and Worker tests pass.
-- [ ] Explicit release approval before setting `is_enabled = true`.
+## Tokopedia — backlog only
 
-This document is planning only. It does not change Supabase schema/data, production UI, or Worker routing.
+Tokopedia is not available in production selectors, link generation, database configuration, or Worker routing. Do not add it until the official affiliate account, tracking mechanism, and redirect chain are verified.
+
+## Configuration and security notes
+
+The live `affiliate_configs` table stores the existing `affiliate_id` field. A `commission_verified` boolean now defaults to `true` for existing rows; the TikTok row is explicitly `false`. Secrets/API credentials must never be stored in this table.
+
+For any future marketplace:
+1. Verify the official affiliate account and program ID.
+2. Confirm the link-generation and attribution requirements using official documentation.
+3. Capture real affiliate-link redirect chains and review every destination host.
+4. Allowlist only exact HTTPS hosts required by those links; block credentials, non-HTTPS URLs, non-default ports where strict validation is required, and lookalike hostnames.
+5. Confirm click logging occurs before redirect.
+6. Test valid links, spoofed hosts, wrong-marketplace hosts, credentials, HTTP URLs, and tracking attribution.
+7. Keep commission reconciliation explicitly unverified until marketplace reports match tracked orders.
+
+This release adds TikTok only as an experimental Smart Link destination. It does not change Shopee, Lazada, or Blibli behavior and does not enable Tokopedia.

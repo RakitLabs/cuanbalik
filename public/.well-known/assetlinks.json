@@ -1,11 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "id.rakitlabs.cuanbalik",
       "sha256_cert_fingerprints": [
-        "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+        "65:29:58:A9:96:3C:6A:06:53:3A:03:B1:E3:9E:AE:1B:98:DC:5A:CA:40:98:39:01:05:BE:F6:B1:37:A5:D6:B2"
       ]
     }
   }

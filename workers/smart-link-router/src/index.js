@@ -25,6 +25,7 @@ const ALLOWED_HOSTS = {
     "vt.tiktok.com",
     "vm.tiktok.com",
     "vt.tokopedia.com", // TikTok Shop share-link short domain (experimental)
+    "tk.tokopedia.com", // TikTok Shop alternate share-link short domain (experimental)
   ],
 };
 
@@ -78,7 +79,7 @@ export default {
       return json({
         ok: true,
         service: "cuanbalik-smart-link-router",
-        version: "1.0.4",
+        version: "1.0.5",
       });
     }
 

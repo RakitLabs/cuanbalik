@@ -103,21 +103,32 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/signing/cuanbalik-release.jks"
-          CERT_PEM="$RUNNER_TEMP/signing/release-cert.pem"
-          keytool -exportcert -rfc \
+          CERT_DER="$RUNNER_TEMP/signing/release-cert.der"
+          echo "Exporting the configured release certificate..."
+          if ! keytool -exportcert \
             -keystore "$KEYSTORE" \
             -storepass "$CB_KEYSTORE_PASSWORD" \
-            -alias "$CB_KEY_ALIAS" > "$CERT_PEM"
-          ACTUAL_SHA256="$(openssl x509 -in "$CERT_PEM" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g' | tr '[:lower:]' '[:upper:]')"
-          EXPECTED_SHA256="$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json | tr -d ':' | tr '[:lower:]' '[:upper:]')"
-          if [[ -z "$EXPECTED_SHA256" || "$EXPECTED_SHA256" == "NULL" ]]; then
-            echo "::error::Could not read SHA-256 fingerprint from assetlinks.json"
+            -alias "$CB_KEY_ALIAS" \
+            -file "$CERT_DER"; then
+            echo "::error::Could not export certificate. Check CB_KEY_ALIAS and keystore credentials."
+            exit 1
+          fi
+          test -s "$CERT_DER"
+          echo "Calculating SHA-256 from the DER certificate..."
+          if ! FINGERPRINT_LINE="$(openssl x509 -inform DER -in "$CERT_DER" -noout -fingerprint -sha256)"; then
+            echo "::error::OpenSSL could not parse the exported release certificate."
+            exit 1
+          fi
+          ACTUAL_SHA256="$(printf '%s' "$FINGERPRINT_LINE" | sed 's/.*=//; s/://g' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_SHA256="$(jq -er '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [[ ! "$ACTUAL_SHA256" =~ ^[A-F0-9]{64}$ || ! "$EXPECTED_SHA256" =~ ^[A-F0-9]{64}$ ]]; then
+            echo "::error::Invalid SHA-256 fingerprint format. Check the keystore certificate and assetlinks.json."
             exit 1
           fi
           echo "Keystore SHA-256: $ACTUAL_SHA256"
           echo "Asset Links SHA-256: $EXPECTED_SHA256"
           if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
-            echo "::error::Release keystore certificate does not match assetlinks.json. Update GitHub signing secrets or assetlinks only after confirming the intended production signing key."
+            echo "::error::Release keystore certificate does not match assetlinks.json. Do not change the production fingerprint until the intended signing key is confirmed."
             exit 1
           fi
           echo "Release signing certificate matches assetlinks.json."

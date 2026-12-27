@@ -33,8 +33,9 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return json({ error: "Method not allowed" }, 405);
     }
-    const match = url.pathname.match(/^\\/r\\/(cb_[a-f0-9]{32})$/);
-    if (!match) return json({ error: "Not found" }, 404);
+    const parts = url.pathname.split("/");
+    const token = parts.length === 3 && parts[1] === "r" ? parts[2] : "";
+    if (!/^cb_[a-f0-9]{32}$/.test(token)) return json({ error: "Not found" }, 404);
 
     const rpcUrl = new URL("/rest/v1/rpc/resolve_tracking_click", env.SUPABASE_URL);
     let rpc;
@@ -47,7 +48,7 @@ export default {
           "content-type": "application/json",
         },
         body: JSON.stringify({
-          p_tracking_token: match[1],
+          p_tracking_token: token,
           p_user_agent: request.headers.get("user-agent") || "",
           p_referer: request.headers.get("referer") || "",
         }),

@@ -105,12 +105,16 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/signing/cuanbalik-release.jks"
           CERT_DER="$RUNNER_TEMP/signing/release-cert.der"
           echo "Exporting the configured release certificate..."
+          KEYTOOL_ERROR="$RUNNER_TEMP/signing/keytool-export-error.txt"
           if ! keytool -exportcert \
             -keystore "$KEYSTORE" \
             -storepass "$CB_KEYSTORE_PASSWORD" \
             -alias "$CB_KEY_ALIAS" \
-            -file "$CERT_DER"; then
-            echo "::error::Could not export certificate. Check CB_KEY_ALIAS and keystore credentials."
+            -file "$CERT_DER" 2>"$KEYTOOL_ERROR"; then
+            echo "::group::Safe keytool diagnostic"
+            cat "$KEYTOOL_ERROR"
+            echo "::endgroup::"
+            echo "::error::Certificate export failed. Review the keytool diagnostic above; do not share keystore passwords or base64 data."
             exit 1
           fi
           test -s "$CERT_DER"

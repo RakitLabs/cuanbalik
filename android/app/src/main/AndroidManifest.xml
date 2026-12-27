@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="false"
         android:label="CuanBalik"
@@ -6,7 +8,8 @@
         android:usesCleartextTraffic="false">
         <activity
             android:name="id.rakitlabs.cuanbalik.CuanBalikLauncherActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="https://cuanbalik.vercel.app/" />
@@ -36,8 +39,26 @@
                 android:value="portrait" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cuanbalik.vercel.app" />
+            </intent-filter>
         </activity>
+
+        <!-- Required by Android Browser Helper to transfer the TWA splash image to Chrome. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="id.rakitlabs.cuanbalik.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/filepaths" />
+        </provider>
     </application>
 </manifest>

@@ -17,6 +17,14 @@ const ALLOWED_HOSTS = {
     "blib.li",
     "blibli.onelink.me",
   ],
+  // Exact TikTok-owned hosts only; no wildcard/subdomain matching for this experimental route.
+  tiktok: [
+    "tiktok.com",
+    "www.tiktok.com",
+    "shop.tiktok.com",
+    "vt.tiktok.com",
+    "vm.tiktok.com",
+  ],
 };
 
 function json(data, status = 200) {
@@ -42,6 +50,14 @@ function safeDestination(raw, marketplace) {
 
     const hostname = destination.hostname.toLowerCase();
     const allowedHosts = ALLOWED_HOSTS[marketplace] || [];
+
+    if (marketplace === "tiktok") {
+      // Experimental TikTok routing: exact official hosts, HTTPS default port only,
+      // and no URL credentials. This rejects lookalike suffixes and hostname spoofing.
+      return destination.port === "" && allowedHosts.includes(hostname)
+        ? destination
+        : null;
+    }
     const isAllowed = allowedHosts.some(
       (domain) =>
         hostname === domain || hostname.endsWith(`.${domain}`),

@@ -20,3 +20,23 @@ Obsidian Mint cashback dashboard (React + Vite + Supabase).
 
 ## Scope
 Member dashboard, smart-link generation, batch converter, fee/split simulator, price watchlist, CSV reconciliation and duplicate-order guard; owner review queues for cashback and payouts.
+
+## First owner setup
+1. Register the owner account from the deployed app.
+2. In Supabase SQL Editor, replace the email below with that exact account email and run this once:
+
+```sql
+update auth.users
+set raw_app_meta_data =
+  coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'OWNER_EMAIL';
+
+update public.profiles p
+set role = 'admin'
+from auth.users u
+where p.id = u.id
+  and u.email = 'OWNER_EMAIL';
+```
+
+3. Sign out and sign in again so the refreshed JWT contains `app_metadata.role=admin`.
+Never use `user_metadata` or a client-side profile update to grant admin access.

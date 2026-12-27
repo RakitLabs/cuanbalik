@@ -148,6 +148,30 @@ jobs:
           set -euo pipefail
           gradle --no-daemon clean assembleRelease bundleRelease
 
+      - name: Verify merged TWA manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          MANIFEST_DUMP="$RUNNER_TEMP/merged-android-manifest.txt"
+          test -x "$AAPT"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > "$MANIFEST_DUMP"
+          for required in \\
+            "android.permission.INTERNET" \\
+            "androidx.core.content.FileProvider" \\
+            "id.rakitlabs.cuanbalik.fileprovider" \\
+            "android.support.FILE_PROVIDER_PATHS" \\
+            "android.intent.action.VIEW" \\
+            "android.intent.category.BROWSABLE" \\
+            "cuanbalik.vercel.app"; do
+            if ! grep -Fq "$required" "$MANIFEST_DUMP"; then
+              echo "::error::Merged APK manifest is missing required TWA entry: $required"
+              exit 1
+            fi
+          done
+          echo "Merged APK manifest contains the TWA launcher, verified app-link, and splash FileProvider entries."
+
       - name: Verify APK and AAB outputs
         shell: bash
         run: |

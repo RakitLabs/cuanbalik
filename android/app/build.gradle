@@ -1,0 +1,45 @@
+plugins {
+    id "com.android.application"
+}
+
+def releaseStoreFile = System.getenv("CB_KEYSTORE_FILE")
+def releaseStorePassword = System.getenv("CB_KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("CB_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("CB_KEY_PASSWORD")
+
+android {
+    namespace "id.rakitlabs.cuanbalik"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "id.rakitlabs.cuanbalik"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

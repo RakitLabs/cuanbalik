@@ -102,12 +102,25 @@ jobs:
           CB_KEY_ALIAS: ${{ secrets.CB_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          keytool -list -v \
-            -keystore "$RUNNER_TEMP/signing/cuanbalik-release.jks" \
+          KEYSTORE="$RUNNER_TEMP/signing/cuanbalik-release.jks"
+          CERT_PEM="$RUNNER_TEMP/signing/release-cert.pem"
+          keytool -exportcert -rfc \
+            -keystore "$KEYSTORE" \
             -storepass "$CB_KEYSTORE_PASSWORD" \
-            -alias "$CB_KEY_ALIAS" > "$RUNNER_TEMP/signing/certificate.txt"
-          grep -A1 "SHA256:" "$RUNNER_TEMP/signing/certificate.txt"
-          echo "Compare the SHA-256 above with public/.well-known/assetlinks.json."
+            -alias "$CB_KEY_ALIAS" > "$CERT_PEM"
+          ACTUAL_SHA256="$(openssl x509 -in "$CERT_PEM" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_SHA256="$(jq -r '.[0].target.sha256_cert_fingerprints[0]' public/.well-known/assetlinks.json | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [[ -z "$EXPECTED_SHA256" || "$EXPECTED_SHA256" == "NULL" ]]; then
+            echo "::error::Could not read SHA-256 fingerprint from assetlinks.json"
+            exit 1
+          fi
+          echo "Keystore SHA-256: $ACTUAL_SHA256"
+          echo "Asset Links SHA-256: $EXPECTED_SHA256"
+          if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
+            echo "::error::Release keystore certificate does not match assetlinks.json. Update GitHub signing secrets or assetlinks only after confirming the intended production signing key."
+            exit 1
+          fi
+          echo "Release signing certificate matches assetlinks.json."
 
       - name: Build signed APK and AAB
         working-directory: android

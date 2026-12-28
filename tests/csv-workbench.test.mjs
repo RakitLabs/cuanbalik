@@ -35,7 +35,7 @@ test("supports Shopee report aliases including source export typos", () => {
     "Kampanye Partnerr": "Campaign A",
     "Status Pemebelian": "Selesai"
   };
-  assert.equal(getAliasedField(row, "order"), "250012345678901");
+  assert.equal(getAliasedField(row, "order"), "250012345678901");\n  assert.equal(getAliasedField({ "ID Pemesanan": "", "Kode Pesanan Affiliate": "AFF-FALLBACK-1" }, "order"), "AFF-FALLBACK-1");
   assert.equal(getAliasedField(row, "commission"), "Rp 1.234,56");
   assert.equal(getAliasedField(row, "storeType"), "Mall");
   assert.equal(getAliasedField(row, "productName"), "Produk contoh");

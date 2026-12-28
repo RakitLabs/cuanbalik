@@ -312,3 +312,25 @@ html[data-theme="dark"] .buy-sheet{background:#171e38;border-color:#354166}
 html[data-theme="dark"] .buy-sheet h2{color:#edf0ff}
 html[data-theme="dark"] .buy-sheet p,html[data-theme="dark"] .buy-sheet-note{color:#a1aac8}
 @media(max-width:760px){.auth-top-actions{top:10px;right:10px}.auth-shell{padding-top:64px}.top-right .theme-toggle{min-height:32px;padding:6px 8px;font-size:10px}}
+
+
+/* High-contrast FixKembalian brand and navigation labels in dark theme. */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .crumb,
+html[data-theme="dark"] .crumb-kicker,
+html[data-theme="dark"] .heading h1,
+html[data-theme="dark"] .panel-title h2,
+html[data-theme="dark"] .member-services-title h2 {
+  color: #f4f6ff !important;
+}
+html[data-theme="dark"] .crumb span {
+  color: #9aa7ca !important;
+}
+html[data-theme="dark"] .crumb-kicker {
+  letter-spacing: 1.1px;
+  text-shadow: 0 0 12px rgba(165, 180, 252, .12);
+}
+html[data-theme="dark"] .brand-icon {
+  color: #ffffff;
+}

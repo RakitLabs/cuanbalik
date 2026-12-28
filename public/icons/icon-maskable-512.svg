@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#0B1110"/>
-  <circle cx="256" cy="256" r="164" fill="#10251F" stroke="#25C98A" stroke-width="14"/>
-  <path d="M307 172c-15-18-38-28-67-28-55 0-92 37-92 88 0 49 37 84 92 84 27 0 50-10 67-28M134 226h147M134 270h147" fill="none" stroke="#D8F7E9" stroke-width="25" stroke-linecap="round"/>
-  <path d="M313 294l33 33 60-70" fill="none" stroke="#F4B94F" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+  <rect x="102" y="102" width="308" height="308" rx="59" fill="#eef2ff" stroke="#6366f1" stroke-width="12"/>
+  <text x="256" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="150" font-weight="800" letter-spacing="-5" fill="#3730a3">FK</text>
+ </svg>

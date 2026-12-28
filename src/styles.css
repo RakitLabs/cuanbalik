@@ -117,3 +117,8 @@
 .ops-status.ops-status-no-tag{background:#eef2f6;color:#475569;border:1px solid #cbd5e1}
 .ops-csv-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){.ops-csv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ops-csv-table-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.ops-csv-skip-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer}
+.ops-csv-skip-toggle span{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#eef2f6;color:#475569;font-size:10px}
+@media(max-width:760px){.ops-csv-table-controls{width:100%;align-items:stretch;flex-direction:column}.ops-csv-skip-toggle{width:100%}}

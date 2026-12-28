@@ -68,8 +68,12 @@ const FIELD_ALIASES = {
 
 export function getAliasedField(row, field) {
   const aliases = FIELD_ALIASES[field] || [];
-  const found = Object.keys(row || {}).find((header) => aliases.includes(normalizeColumnKey(header)));
-  return found ? cleanCell(row[found]) : "";
+  const candidates = Object.keys(row || {}).filter((header) => aliases.includes(normalizeColumnKey(header)));
+  for (const header of candidates) {
+    const value = cleanCell(row[header]);
+    if (value) return value;
+  }
+  return "";
 }
 
 export function parseLocalizedAmount(value) {

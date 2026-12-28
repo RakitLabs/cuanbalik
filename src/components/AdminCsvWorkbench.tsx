@@ -23,7 +23,7 @@ const tagOptions:{value:TagTarget;label:string}[]=[
   {value:"click_reference",label:"Click reference"},{value:"campaign",label:"Campaign"},
   {value:"ignore",label:"Abaikan"}
 ];
-const defaultsForMarket=(_market:Market):Record<string,TagTarget>=>({Tag_link1:"member_reference",Tag_link2:"smart_link",Tag_link3:"click_reference",Tag_link4:"campaign",Tag_link5:"ignore"});
+const defaultsForMarket=(market:Market):Record<string,TagTarget>=>market==="shopee"?({Tag_link1:"member_reference",Tag_link2:"smart_link",Tag_link3:"click_reference",Tag_link4:"campaign",Tag_link5:"ignore"}):({Tag_link1:"ignore",Tag_link2:"ignore",Tag_link3:"ignore",Tag_link4:"ignore",Tag_link5:"ignore"});
 const key=(value:string)=>normalizeColumnKey(value);
 const money=(value:string)=>{
   const amount=parseLocalizedAmount(value);

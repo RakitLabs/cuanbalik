@@ -49,7 +49,7 @@ test("empty, null and NaN tag values normalize safely", () => {
   assert.equal(cleanCell(""), "");
   assert.equal(cleanCell("null"), "");
   assert.equal(cleanCell("NaN"), "");
-  const parsed = parseCsvText("ID Pemesanan,Tag_link1,Tag_link2,Tag_link3,Tag_link4,Tag_link5\\n123,NaN,null,,, ");
+  const parsed = parseCsvText("ID Pemesanan,Tag_link1,Tag_link2,Tag_link3,Tag_link4,Tag_link5\n123,NaN,null,,, ");
   assert.equal(cleanCell(parsed.rows[0].Tag_link1), "");
   assert.equal(cleanCell(parsed.rows[0].Tag_link2), "");
   assert.equal(cleanCell(parsed.rows[0].Tag_link3), "");

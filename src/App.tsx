@@ -32,7 +32,9 @@ return <main className="auth-shell"><div className="auth-top-actions"><button ty
 
 export default function App(){
 const [theme,setTheme]=useState<"light"|"dark">(()=>{try{return localStorage.getItem("fixkembalian-theme")==="dark"?"dark":"light";}catch{return "light";}});
-const toggleTheme=()=>setTheme(current=>current==="light"?"dark":"light");\nuseEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem("fixkembalian-theme",theme);}catch{}},[theme]);\nconst [session,setSession]=useState<any>(null),[profile,setProfile]=useState<any>(null),[cash,setCash]=useState<Cash[]>([]),[payouts,setPayouts]=useState<Pay[]>([]),[ledger,setLedger]=useState<Ledger[]>([]),[walletBalance,setWalletBalance]=useState(0) ,[watch]=useState<Watch[]>([]);
+const toggleTheme=()=>setTheme(current=>current==="light"?"dark":"light");
+useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem("fixkembalian-theme",theme);}catch{}},[theme]);
+const [session,setSession]=useState<any>(null),[profile,setProfile]=useState<any>(null),[cash,setCash]=useState<Cash[]>([]),[payouts,setPayouts]=useState<Pay[]>([]),[ledger,setLedger]=useState<Ledger[]>([]),[walletBalance,setWalletBalance]=useState(0) ,[watch]=useState<Watch[]>([]);
 const [adminAccess,setAdminAccess]=useState<"checking"|"admin"|"member"|"error">("checking");
 const [page,setPage]=useState("overview"),[busy,setBusy]=useState(false),[toast,setToast]=useState(""),[market,setMarket]=useState<Market>("shopee"),[smartMarket,setSmartMarket]=useState<SmartMarket>("shopee");
 const [url,setUrl]=useState(""),[batch,setBatch]=useState(""),[generated,setGenerated]=useState<string[]>([]);

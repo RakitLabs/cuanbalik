@@ -5,7 +5,7 @@ import { canonicalRowFingerprint, cleanCell, getAliasedField, normalizeColumnKey
 
 type Market = "shopee" | "lazada" | "blibli" | "tiktok" | "tokopedia";
 type TagTarget = "member_reference" | "smart_link" | "click_reference" | "campaign" | "ignore";
-type PreviewStatus = "Selesai" | "Tertunda" | "Tidak Valid" | "Duplikat";
+type PreviewStatus = "Selesai" | "Tertunda" | "Tidak Valid" | "Duplikat" | "Tanpa Tag";
 type PreviewRow = {
   status:PreviewStatus;
   line:number; orderReference:string; orderAmount:string; commissionAmount:string; cashbackAmount:string;
@@ -45,8 +45,9 @@ export default function AdminCsvWorkbench(){
   const [auditReady,setAuditReady]=useState(false);
   const [auditEvents,setAuditEvents]=useState<string[]>([]);
   const counts=useMemo(()=>({
-    total:preview.length,duplicates:preview.filter((row)=>row.duplicate).length,
-    accepted:preview.filter((row)=>row.status!=="Duplikat"&&row.status!=="Tidak Valid").length
+    total:preview.length,duplicates:preview.filter((row)=>row.status==="Duplikat").length,
+    noTag:preview.filter((row)=>row.status==="Tanpa Tag").length,
+    accepted:preview.filter((row)=>row.status!=="Duplikat"&&row.status!=="Tidak Valid"&&row.status!=="Tanpa Tag").length
   }),[preview]);
   const restricted=market==="tiktok"||market==="tokopedia";
   const visiblePreview=useMemo(()=>preview.filter((row)=>statusFilter==="Semua"||row.status===statusFilter),[preview,statusFilter]);
@@ -129,10 +130,11 @@ export default function AdminCsvWorkbench(){
         seenFingerprints.add(fingerprint);
         if(duplicateReason)status="Duplikat";
         else if(!orderReference||commissionValue===null)status="Tidak Valid";
+        else if(Object.keys(tags).length===0)status="Tanpa Tag";
         rows.push({line:index+2,status,orderReference,orderAmount,commissionAmount,cashbackAmount,storeType,productName,campaignName,purchaseStatus,tags,fingerprint,duplicate:Boolean(duplicateReason),duplicateReason,commissionVerified:false});
       }
       setPreview(rows);setChecked(true);
-      setAuditEvents((events)=>[...events,`DUPLICATE_CHECK:${new Date().toISOString()}`,`DUPLICATES:${rows.filter((row)=>row.duplicate).length}`]);
+      setAuditEvents((events)=>[...events,`DUPLICATE_CHECK:${new Date().toISOString()}`,`DUPLICATES:${rows.filter((row)=>row.status==="Duplikat").length}`,`WITHOUT_TAG:${rows.filter((row)=>row.status==="Tanpa Tag").length}`,`ACTIONABLE_CANDIDATES:${rows.filter((row)=>row.status==="Selesai"||row.status==="Tertunda").length}`]);
     }catch(e){setError(e instanceof Error?e.message:"Pemeriksaan duplikasi gagal.");}
     finally{setBusy(false);}
   };
@@ -146,7 +148,7 @@ export default function AdminCsvWorkbench(){
       controls:{duplicateGuard:"marketplace+order_reference and SHA-256 of every canonical source column; filename is not used as identity",productionWrites:false,commissionVerifiedAutoSet:false,sourceColumnsHashed:"all source report columns"},
       summary:counts,
       events:[...auditEvents,`AUDIT_EXPORTED:${new Date().toISOString()}`],
-      rows:preview.map((row)=>({...row,commission_verified:false,decision:row.status==="Duplikat"?"SKIP_DUPLICATE":row.status==="Tidak Valid"?"SKIP_INVALID":"PREVIEW_ONLY"}))
+      rows:preview.map((row)=>({...row,commission_verified:false,decision:row.status==="Duplikat"?"SKIP_DUPLICATE":row.status==="Tidak Valid"?"SKIP_INVALID":row.status==="Tanpa Tag"?"SKIP_NO_TAG":"PREVIEW_ONLY",actionable:row.status==="Selesai"||row.status==="Tertunda"}))
     };
     const blob=new Blob([JSON.stringify(audit,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const anchor=document.createElement("a");
@@ -168,9 +170,9 @@ export default function AdminCsvWorkbench(){
     </section>}
     <div className="ops-csv-warning"><AlertTriangle size={16}/><span>{restricted?<>Marketplace ini dikunci: <b>commission_verified=false</b>. Tidak ada auto-verify.</>:<>Semua baris tetap <b>commission_verified=false</b> pada tahap preview; verifikasi manual/terpisah tetap diperlukan.</>}</span></div>
     <div className="ops-csv-actions"><button className="ops-refresh" disabled={busy||!rawRows.length} onClick={()=>void runDuplicateCheck()}><Fingerprint size={15}/>{busy?"Memeriksa...":"Buat preview & cek duplikasi"}</button><button className="ops-csv-export" disabled={!checked||busy} onClick={exportAudit}><Download size={15}/> Ekspor audit JSON</button></div>
-    {checked&&<><div className="ops-csv-summary"><article><small>Total baris</small><b>{counts.total}</b></article><article><small>Siap ditinjau</small><b>{counts.accepted}</b></article><article className={counts.duplicates?"has-duplicates":""}><small>Diblokir duplikat</small><b>{counts.duplicates}</b></article></div>
-      <div className="ops-csv-table-tools"><div className="ops-table-hint">Preview saja — tidak ada insert/update/upsert ke database. Duplikat dan data tidak valid dikunci sebagai SKIP.</div><label className="ops-csv-filter">Filter status<select value={statusFilter} onChange={(event)=>setStatusFilter(event.target.value as "Semua"|PreviewStatus)}><option>Semua</option><option>Selesai</option><option>Tertunda</option><option>Tidak Valid</option><option>Duplikat</option></select></label></div>
-      <div className="ops-table-scroll"><table className="ops-table ops-csv-table"><thead><tr><th>Baris</th><th>ID Pemesanan / Kode Pesanan Affiliate</th><th>Nama Barang</th><th>Tipe Toko</th><th>Kampanye Partner</th><th>Status Pembelian</th><th>Nilai order</th><th>Komisi Bersih Affiliate</th><th>Cashback</th><th>Tag mapping</th><th>Status</th><th>Verifikasi</th><th>Keputusan</th></tr></thead><tbody>{visiblePreview.map((row)=><tr key={row.line} className={row.status==="Duplikat"?"ops-csv-row-duplicate":row.status==="Tidak Valid"?"ops-csv-row-invalid":""}><td>{row.line}</td><td className="ops-mono">{row.orderReference||"—"}</td><td>{row.productName||"—"}</td><td>{row.storeType||"—"}</td><td>{row.campaignName||"—"}</td><td>{row.purchaseStatus||"—"}</td><td>{money(row.orderAmount)}</td><td>{money(row.commissionAmount)}</td><td>{money(row.cashbackAmount)}</td><td>{Object.entries(row.tags).map(([name,value])=><span className="ops-csv-tag" key={name}>{name}: {value}</span>)}</td><td><span className={"ops-status "+(row.status==="Selesai"?"ops-status-done":row.status==="Tertunda"?"ops-status-wait":row.status==="Tidak Valid"?"ops-status-invalid":"ops-status-duplicate")}>{row.status}</span></td><td><span className="ops-status pending">false</span></td><td><span className={"ops-status "+(row.status==="Duplikat"||row.status==="Tidak Valid"?"ops-status-invalid":"approved")}>{row.status==="Duplikat"||row.status==="Tidak Valid"?"SKIP":"PREVIEW"}</span>{row.duplicateReason&&<small className="ops-csv-reason">{row.duplicateReason}</small>}</td></tr>)}</tbody></table>{visiblePreview.length===0&&<div className="ops-csv-empty-filter">Tidak ada baris untuk filter status ini.</div>}</div>
+    {checked&&<><div className="ops-csv-summary"><article><small>Total baris</small><b>{counts.total}</b></article><article><small>Siap ditinjau</small><b>{counts.accepted}</b></article><article className={counts.duplicates?"has-duplicates":""}><small>Diblokir duplikat</small><b>{counts.duplicates}</b></article><article><small>Tanpa Tag · SKIP</small><b>{counts.noTag}</b></article></div>
+      <div className="ops-csv-table-tools"><div className="ops-table-hint">Preview saja — tidak ada insert/update/upsert ke database. Duplikat, data tidak valid, dan baris tanpa tag mapping dikunci sebagai SKIP.</div><label className="ops-csv-filter">Filter status<select value={statusFilter} onChange={(event)=>setStatusFilter(event.target.value as "Semua"|PreviewStatus)}><option>Semua</option><option>Selesai</option><option>Tertunda</option><option>Tidak Valid</option><option>Duplikat</option><option>Tanpa Tag</option></select></label></div>
+      <div className="ops-table-scroll"><table className="ops-table ops-csv-table"><thead><tr><th>Baris</th><th>ID Pemesanan / Kode Pesanan Affiliate</th><th>Nama Barang</th><th>Tipe Toko</th><th>Kampanye Partner</th><th>Status Pembelian</th><th>Nilai order</th><th>Komisi Bersih Affiliate</th><th>Cashback</th><th>Tag mapping</th><th>Status</th><th>Verifikasi</th><th>Keputusan</th></tr></thead><tbody>{visiblePreview.map((row)=><tr key={row.line} className={row.status==="Duplikat"?"ops-csv-row-duplicate":row.status==="Tidak Valid"?"ops-csv-row-invalid":""}><td>{row.line}</td><td className="ops-mono">{row.orderReference||"—"}</td><td>{row.productName||"—"}</td><td>{row.storeType||"—"}</td><td>{row.campaignName||"—"}</td><td>{row.purchaseStatus||"—"}</td><td>{money(row.orderAmount)}</td><td>{money(row.commissionAmount)}</td><td>{money(row.cashbackAmount)}</td><td>{Object.entries(row.tags).map(([name,value])=><span className="ops-csv-tag" key={name}>{name}: {value}</span>)}</td><td><span className={"ops-status "+(row.status==="Selesai"?"ops-status-done":row.status==="Tertunda"?"ops-status-wait":row.status==="Tidak Valid"?"ops-status-invalid":row.status==="Tanpa Tag"?"ops-status-no-tag":"ops-status-duplicate")}>{row.status}</span></td><td><span className="ops-status pending">false</span></td><td><span className={"ops-status "+(row.status==="Duplikat"||row.status==="Tidak Valid"?"ops-status-invalid":"approved")}>{row.status==="Duplikat"||row.status==="Tidak Valid"||row.status==="Tanpa Tag"?"SKIP":"PREVIEW"}</span>{row.duplicateReason&&<small className="ops-csv-reason">{row.duplicateReason}</small>}</td></tr>)}</tbody></table>{visiblePreview.length===0&&<div className="ops-csv-empty-filter">Tidak ada baris untuk filter status ini.</div>}</div>
       <div className="ops-csv-audit-note"><CheckCircle2 size={16}/><span>Audit mencatat hash file, hash setiap kolom sumber, mapping, waktu pemeriksaan, keputusan duplikat, dan status verifikasi. Ekspor JSON menyimpan salinan audit pada perangkat admin.</span></div>
       {auditReady&&<p className="ops-csv-exported">Audit JSON sudah dibuat. Simpan file tersebut sebagai bukti rekonsiliasi.</p>}
     </>}

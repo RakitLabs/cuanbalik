@@ -53,7 +53,7 @@ export default function AdminCsvWorkbench(){
   const restricted=market==="tiktok"||market==="tokopedia";
   const isSkipRow=(row:PreviewRow)=>row.status==="Duplikat"||row.status==="Tidak Valid"||row.status==="Tanpa Tag";
   const skippedCount=useMemo(()=>preview.filter(isSkipRow).length,[preview]);
-  const visiblePreview=useMemo(()=>preview.filter((row)=>(statusFilter==="Semua"||row.status===statusFilter)&&(showAllSkip||!isSkipRow(row))),[preview,statusFilter,showAllSkip]);
+  const visiblePreview=useMemo(()=>preview.filter((row)=>(statusFilter==="Semua"||row.status===statusFilter)&&(showAllSkip||statusFilter!=="Semua"||!isSkipRow(row))),[preview,statusFilter,showAllSkip]);
   const providerCodes=market==="shopee"?["shopee","shopee_direct"]:[market];
 
   const reset=(message="")=>{

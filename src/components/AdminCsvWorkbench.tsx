@@ -47,7 +47,6 @@ export default function AdminCsvWorkbench(){
   const [checked,setChecked]=useState(false);
   const [auditReady,setAuditReady]=useState(false);
   const [auditEvents,setAuditEvents]=useState<string[]>([]);
-  const tagHeaders=useMemo(()=>tagColumns.map((tag)=>headers.find((header)=>key(header)===key(tag))).filter(Boolean),[headers]);
   const counts=useMemo(()=>({
     total:preview.length,duplicates:preview.filter((row)=>row.duplicate).length,
     accepted:preview.filter((row)=>!row.duplicate).length
@@ -100,7 +99,7 @@ export default function AdminCsvWorkbench(){
         for(const column of tagColumns){
           const actual=headers.find((header)=>key(header)===key(column));
           const target=mapping[column]||"ignore";
-          if(actual&&target!=="ignore"&&raw[actual])tags[target]=raw[actual];
+          if(actual&&target!=="ignore"&&raw[actual])tags[column]=target+" → "+raw[actual];
         }
         const fingerprint=await sha256(canonicalRowFingerprint({
           provider:market,orderReference,orderAmount,commissionAmount,cashbackAmount,

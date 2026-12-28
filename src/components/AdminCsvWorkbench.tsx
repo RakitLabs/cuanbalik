@@ -7,6 +7,7 @@ type Market = "shopee" | "lazada" | "blibli" | "tiktok" | "tokopedia";
 type TagTarget = "member_reference" | "smart_link" | "click_reference" | "campaign" | "ignore";
 type PreviewRow = {
   line:number; orderReference:string; orderAmount:string; commissionAmount:string; cashbackAmount:string;
+  storeType:string; productName:string; campaignName:string; purchaseStatus:string;
   tags:Record<string,string>; fingerprint:string; duplicate:boolean; duplicateReason:string;
   commissionVerified:false;
 };
@@ -26,6 +27,7 @@ const money=(value:string)=>{
   const amount=parseLocalizedAmount(value);
   return amount===null?"—":new Intl.NumberFormat("id-ID",{minimumFractionDigits:amount%1?2:0,maximumFractionDigits:2}).format(amount);
 };
+
 export default function AdminCsvWorkbench(){
   const [market,setMarket]=useState<Market>("shopee");
   const [fileName,setFileName]=useState("");
@@ -83,19 +85,23 @@ export default function AdminCsvWorkbench(){
       const seenOrders=new Set<string>(),seenFingerprints=new Set<string>(),rows:PreviewRow[]=[];
       for(let index=0;index<rawRows.length;index+=1){
         const raw=rawRows[index];
-        const orderReference=getField(raw,aliases.order);
-        const orderAmount=getField(raw,aliases.orderAmount);
-        const commissionAmount=getField(raw,aliases.commission);
-        const cashbackAmount=getField(raw,aliases.cashback);
+        const orderReference=getAliasedField(raw,"order");
+        const orderAmount=getAliasedField(raw,"orderAmount");
+        const commissionAmount=getAliasedField(raw,"commission");
+        const cashbackAmount=getAliasedField(raw,"cashback");
+        const storeType=getAliasedField(raw,"storeType");
+        const productName=getAliasedField(raw,"productName");
+        const campaignName=getAliasedField(raw,"campaignName");
+        const purchaseStatus=getAliasedField(raw,"purchaseStatus");
         const tags:Record<string,string>={};
         for(const column of tagColumns){
           const actual=headers.find((header)=>key(header)===key(column));
           const target=mapping[column]||"ignore";
-          const value=actual?cleanCell(raw[actual]):"";\n          if(actual&&target!=="ignore"&&value)tags[column]=target+" → "+value;
+          const value=actual?cleanCell(raw[actual]):"";
+          if(actual&&target!=="ignore"&&value)tags[column]=target+" → "+value;
         }
         const fingerprint=await sha256(canonicalRowFingerprint({
           provider:market,
-          // Hash every original report column; preserve decimal and order-reference strings losslessly.
           ...Object.fromEntries(Object.entries(raw).map(([header,value])=>[header,cleanCell(value)]))
         }));
         const orderKey=orderReference?market+":"+orderReference.trim().toLowerCase():"";
@@ -139,7 +145,7 @@ export default function AdminCsvWorkbench(){
     </div>
     {fileName&&<div className="ops-csv-file"><FileSpreadsheet size={17}/><span><b>{fileName}</b><small>{rawRows.length} baris · SHA-256 {fileDigest.slice(0,18)}…</small></span></div>}
     {error&&<div className="ops-alert"><AlertTriangle size={16}/>{error}</div>}
-    {headers.length>0&&<section className="ops-csv-section"><div className="ops-csv-section-head"><div><b>Mapping Tag_link1–Tag_link5</b><small>Setiap kolom sumber dapat dipetakan ke referensi yang dipakai saat rekonsiliasi.</small></div></div>
+    {headers.length>0&&<section className="ops-csv-section"><div className="ops-csv-section-head"><div><b>Mapping Tag_link1–Tag_link5</b><small>Kolom tag kosong, null, atau NaN diperlakukan sebagai nilai kosong.</small></div></div>
       <div className="ops-tag-map">{tagColumns.map((tag)=>{const actual=headers.find((header)=>key(header)===key(tag));return <label key={tag}><span>{tag}</span><select disabled={!actual} value={mapping[tag]||"ignore"} onChange={(event)=>{setMapping((current)=>({...current,[tag]:event.target.value as TagTarget}));setChecked(false);setPreview([]);setAuditReady(false);}}>{tagOptions.map((option)=><option key={option.value} value={option.value}>{option.label}</option>)}</select><small>{actual?"Kolom ditemukan":"Kolom tidak tersedia di file"}</small></label>;})}</div>
     </section>}
     <div className="ops-csv-warning"><AlertTriangle size={16}/><span>{restricted?<>Marketplace ini dikunci: <b>commission_verified=false</b>. Tidak ada auto-verify.</>:<>Semua baris tetap <b>commission_verified=false</b> pada tahap preview; verifikasi manual/terpisah tetap diperlukan.</>}</span></div>
@@ -147,9 +153,9 @@ export default function AdminCsvWorkbench(){
     {checked&&<><div className="ops-csv-summary"><article><small>Total baris</small><b>{counts.total}</b></article><article><small>Siap ditinjau</small><b>{counts.accepted}</b></article><article className={counts.duplicates?"has-duplicates":""}><small>Diblokir duplikat</small><b>{counts.duplicates}</b></article></div>
       <div className="ops-table-hint">Preview saja — tidak ada insert/update/upsert ke database.</div>
       <div className="ops-table-scroll"><table className="ops-table ops-csv-table"><thead><tr><th>Baris</th><th>ID Pemesanan / Kode Pesanan Affiliate</th><th>Nama Barang</th><th>Tipe Toko</th><th>Kampanye Partner</th><th>Status Pembelian</th><th>Nilai order</th><th>Komisi Bersih Affiliate</th><th>Cashback</th><th>Tag mapping</th><th>Verifikasi</th><th>Keputusan</th></tr></thead><tbody>{preview.map((row)=><tr key={row.line}><td>{row.line}</td><td className="ops-mono">{row.orderReference||"—"}</td><td>{row.productName||"—"}</td><td>{row.storeType||"—"}</td><td>{row.campaignName||"—"}</td><td>{row.purchaseStatus||"—"}</td><td>{money(row.orderAmount)}</td><td>{money(row.commissionAmount)}</td><td>{money(row.cashbackAmount)}</td><td>{Object.entries(row.tags).map(([name,value])=><span className="ops-csv-tag" key={name}>{name}: {value}</span>)}</td><td><span className="ops-status pending">false</span></td><td><span className={"ops-status "+(row.duplicate?"pending":"approved")}>{row.duplicate?"SKIP":"PREVIEW"}</span>{row.duplicate&&<small className="ops-csv-reason">{row.duplicateReason}</small>}</td></tr>)}</tbody></table></div>
-      <div className="ops-csv-audit-note"><CheckCircle2 size={16}/><span>Audit mencatat hash file, hash tiap baris, mapping, waktu pemeriksaan, keputusan duplikat, dan status verifikasi. Ekspor JSON menyimpan salinan audit pada perangkat admin.</span></div>
+      <div className="ops-csv-audit-note"><CheckCircle2 size={16}/><span>Audit mencatat hash file, hash setiap kolom sumber, mapping, waktu pemeriksaan, keputusan duplikat, dan status verifikasi. Ekspor JSON menyimpan salinan audit pada perangkat admin.</span></div>
       {auditReady&&<p className="ops-csv-exported">Audit JSON sudah dibuat. Simpan file tersebut sebagai bukti rekonsiliasi.</p>}
     </>}
-    <p className="ops-csv-footnote">Duplicate guard memakai marketplace + order reference, pemeriksaan SELECT ke antrean existing, dan SHA-256 baris kanonis. Nama file hanya metadata dan tidak pernah menjadi kunci duplikasi. Bila order reference tidak tersedia, proses tidak dapat mengklaim pemeriksaan silang database.</p>
+    <p className="ops-csv-footnote">Duplicate guard memakai marketplace + order reference, pemeriksaan SELECT ke antrean existing, dan SHA-256 seluruh kolom sumber. Nama file hanya metadata dan tidak pernah menjadi kunci duplikasi. Bila order reference tidak tersedia, proses tidak dapat mengklaim pemeriksaan silang database.</p>
   </div>;
 }

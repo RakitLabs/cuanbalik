@@ -34,14 +34,16 @@ export function MemberHomeEnhancements({ name, approved, pending, total, balance
 type PayItem = { id: string; amount: number; method: string; account_name: string; account_number: string; status: string; created_at: string };
 type ProfileProps = { name: string; email: string; memberId: string; payouts: PayItem[]; onNavigate: (page: string) => void; onSignOut: () => void; onChangePassword: (password: string) => Promise<string|null> };
 
-export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate, onSignOut }: ProfileProps) {
+export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate, onSignOut, onChangePassword }: ProfileProps) {
   const [section, setSection] = useState("menu");
+  const [newPassword,setNewPassword]=useState(""); const [confirmPassword,setConfirmPassword]=useState(""); const [showNew,setShowNew]=useState(false); const [showConfirm,setShowConfirm]=useState(false); const [passwordBusy,setPasswordBusy]=useState(false); const [passwordMessage,setPasswordMessage]=useState("");
   const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0));
   const date = (value: string) => new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
   const status: Record<string, string> = { pending: "Menunggu", approved: "Diproses", paid: "Selesai", rejected: "Ditolak" };
   const method: Record<string, string> = { dana: "DANA", gopay: "GoPay", shopeepay: "ShopeePay", bank: "Transfer Bank" };
   const items = [
-    { id: "security", label: "Keamanan", note: "Ganti password akun", icon: ShieldCheck },\n    { id: "bank", label: "Rekening pencairan", note: "Detail penerima terakhir", icon: Banknote },
+    { id: "security", label: "Keamanan", note: "Ganti password akun", icon: ShieldCheck },
+    { id: "bank", label: "Rekening pencairan", note: "Detail penerima terakhir", icon: Banknote },
     { id: "withdrawals", label: "Riwayat penarikan", note: "Lihat di halaman Tarik Saldo", icon: Wallet },
     { id: "help", label: "Bantuan & informasi", note: "FAQ, S&K, dan Privasi", icon: CircleHelp },
   ];

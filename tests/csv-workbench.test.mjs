@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCsvText, canonicalRowFingerprint, cleanCell, getAliasedField, parseLocalizedAmount } from "../src/lib/csv-workbench.mjs";
+import { parseCsvText, canonicalRowFingerprint, cleanCell, getAliasedField, normalizeColumnKey, parseLocalizedAmount } from "../src/lib/csv-workbench.mjs";
 
 test("parses quoted commas, escaped quotes, and multiline cells", () => {
   const parsed = parseCsvText('Order ID,Product,Note\r\nA-1,"Produk, besar","baris 1\nbaris ""dua"""');
@@ -41,6 +41,8 @@ test("supports Shopee report aliases including source export typos", () => {
   assert.equal(getAliasedField(row, "productName"), "Produk contoh");
   assert.equal(getAliasedField(row, "campaignName"), "Campaign A");
   assert.equal(getAliasedField(row, "purchaseStatus"), "Selesai");
+  assert.equal(getAliasedField({ "Status Pesanan": "Dibatalkan" }, "purchaseStatus"), "Dibatalkan");
+  assert.equal(normalizeColumnKey("ID Pemesanan"), "id_pemesanan");
 });
 
 test("empty, null and NaN tag values normalize safely", () => {
@@ -55,5 +57,6 @@ test("empty, null and NaN tag values normalize safely", () => {
 
 test("localized commission amounts retain decimal precision", () => {
   assert.equal(parseLocalizedAmount("Rp 1.234,56"), 1234.56);
+  assert.equal(parseLocalizedAmount("Rp 12.345,00"), 12345);
   assert.equal(parseLocalizedAmount("1234.50"), 1234.5);
 });

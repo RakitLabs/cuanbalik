@@ -27,12 +27,12 @@ const aliases:Record<string,string[]> = {
   commission:["commission","commission_amount","estimated_commission","total_commission","komisi","komisi estimasi"],
   cashback:["cashback","cashback_amount","member_cashback","cashback member"]
 };
-const key=(value:string)=>value.trim().toLowerCase().replace(/[\\s-]+/g,"_");
+const key=(value:string)=>value.trim().toLowerCase().replace(/[\s-]+/g,"_");
 const getField=(row:Record<string,string>, names:string[])=>{
   const found=Object.keys(row).find((header)=>names.includes(key(header)));
   return found?row[found]||"": "";
 };
-const money=(value:string)=>value?new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value.replace(/[^0-9,.-]/g,"").replace(/\\.(?=\\d{3}(?:\\D|$))/g,"").replace(",", "."))||0):"—";
+const money=(value:string)=>value?new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value.replace(/[^0-9,.-]/g,"").replace(/\.(?=\d{3}(?:\D|$))/g,"").replace(",", "."))||0):"—";
 
 export default function AdminCsvWorkbench(){
   const [market,setMarket]=useState<Market>("shopee");
@@ -53,6 +53,7 @@ export default function AdminCsvWorkbench(){
     accepted:preview.filter((row)=>!row.duplicate).length
   }),[preview]);
   const restricted=market==="tiktok"||market==="tokopedia";
+  const providerCodes=market==="shopee"?["shopee","shopee_direct"]:[market];
 
   const reset=(message="")=>{
     setHeaders([]);setRawRows([]);setPreview([]);setFileDigest("");setChecked(false);setAuditReady(false);setAuditEvents([]);
@@ -83,10 +84,10 @@ export default function AdminCsvWorkbench(){
         const chunk=uniqueRefs.slice(i,i+100);
         const result=await supabase.from("affiliate_commissions")
           .select("provider_code,order_reference")
-          .eq("provider_code",market)
+          .in("provider_code",providerCodes)
           .in("order_reference",chunk);
         if(result.error)throw new Error("Pemeriksaan duplikasi terhadap data existing gagal: "+result.error.message);
-        for(const row of result.data||[])existing.add(String(row.order_reference));
+        for(const row of result.data||[])existing.add(String(row.order_reference).trim().toLowerCase());
       }
       const seenOrders=new Set<string>(),seenFingerprints=new Set<string>(),rows:PreviewRow[]=[];
       for(let index=0;index<rawRows.length;index+=1){
@@ -107,7 +108,7 @@ export default function AdminCsvWorkbench(){
         }));
         const orderKey=orderReference?market+":"+orderReference.trim().toLowerCase():"";
         let duplicateReason="";
-        if(orderKey&&existing.has(orderReference))duplicateReason="Order sudah ada di FixKembalian (read-only check).";
+        if(orderKey&&existing.has(orderReference.trim().toLowerCase()))duplicateReason="Order sudah ada di FixKembalian (read-only check).";
         else if(orderKey&&seenOrders.has(orderKey))duplicateReason="Order duplikat di dalam file yang sama.";
         else if(seenFingerprints.has(fingerprint))duplicateReason="Fingerprint baris identik sudah muncul di file.";
         if(orderKey)seenOrders.add(orderKey);

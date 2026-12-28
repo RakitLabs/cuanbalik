@@ -114,13 +114,22 @@ export default function AdminCsvWorkbench(){
           ...Object.fromEntries(Object.entries(raw).map(([header,value])=>[header,cleanCell(value)]))
         }));
         const orderKey=orderReference?market+":"+orderReference.trim().toLowerCase():"";
+        const commissionValue=parseLocalizedAmount(commissionAmount);
+        const sourceStatus=purchaseStatus.toLowerCase();
+        let status:PreviewStatus="Tidak Valid";
+        if(/batal|dibatalkan|cancel|refund|invalid|gagal|rejected|ditolak|void/.test(sourceStatus))status="Tidak Valid";
+        else if(/selesai|completed|complete|approved|disetujui|paid|berhasil/.test(sourceStatus))status="Selesai";
+        else if(/tertunda|pending|proses|process|menunggu|diproses|belum/.test(sourceStatus))status="Tertunda";
+        else if(orderReference&&commissionValue!==null)status="Tertunda";
         let duplicateReason="";
         if(orderKey&&existing.has(orderReference.trim().toLowerCase()))duplicateReason="Order sudah ada di FixKembalian (read-only check).";
         else if(orderKey&&seenOrders.has(orderKey))duplicateReason="Order duplikat di dalam file yang sama.";
         else if(seenFingerprints.has(fingerprint))duplicateReason="Fingerprint baris identik sudah muncul di file.";
         if(orderKey)seenOrders.add(orderKey);
         seenFingerprints.add(fingerprint);
-        rows.push({line:index+2,orderReference,orderAmount,commissionAmount,cashbackAmount,storeType,productName,campaignName,purchaseStatus,tags,fingerprint,duplicate:Boolean(duplicateReason),duplicateReason,commissionVerified:false});
+        if(duplicateReason)status="Duplikat";
+        else if(!orderReference||commissionValue===null)status="Tidak Valid";
+        rows.push({line:index+2,status,orderReference,orderAmount,commissionAmount,cashbackAmount,storeType,productName,campaignName,purchaseStatus,tags,fingerprint,duplicate:Boolean(duplicateReason),duplicateReason,commissionVerified:false});
       }
       setPreview(rows);setChecked(true);
       setAuditEvents((events)=>[...events,`DUPLICATE_CHECK:${new Date().toISOString()}`,`DUPLICATES:${rows.filter((row)=>row.duplicate).length}`]);

@@ -96,3 +96,20 @@
 .ops-csv-audit-note svg{flex:none}.ops-csv-exported{margin:0;color:#166534;font-size:10px;font-weight:700}
 .ops-csv-footnote{margin:0;color:#64748b;font-size:9px;line-height:1.7}
 @media(max-width:760px){.ops-csv{padding:13px}.ops-csv-intro{flex-direction:column}.ops-csv-grid{grid-template-columns:1fr}.ops-tag-map{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-csv-actions>*{width:100%}.ops-csv-summary{gap:6px}.ops-csv-summary article{padding:9px}.ops-csv-summary b{font-size:18px}.ops-csv-summary small{font-size:8px}}
+
+/* CSV workbench status and mapping polish */
+.ops-csv-section-head{padding:16px 14px 14px;gap:8px}
+.ops-csv-section-title{display:grid;gap:8px;min-width:0}
+.ops-csv-section-title b{display:block;line-height:1.45;white-space:normal}
+.ops-csv-section-title small{display:block;line-height:1.65;max-width:760px}
+.ops-csv-table-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ops-csv-filter{display:flex;align-items:center;gap:8px;color:#475569;font-size:10px;font-weight:700}
+.ops-csv-filter select{min-height:34px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:6px 9px;color:#334155;font-size:10px}
+.ops-status.ops-status-done{background:#e8f7ee;color:#166534;border:1px solid #b8e3c8}
+.ops-status.ops-status-wait{background:#fff7e6;color:#9a6700;border:1px solid #f3d28c}
+.ops-status.ops-status-invalid{background:#fff0f0;color:#b42318;border:1px solid #f3b5b5}
+.ops-status.ops-status-duplicate{background:#f1edff;color:#6941c6;border:1px solid #d8ccff}
+.ops-csv-row-duplicate td{background:#faf8ff}
+.ops-csv-row-invalid td{background:#fffafa}
+.ops-csv-empty-filter{padding:18px;text-align:center;color:#64748b;font-size:10px}
+@media(max-width:760px){.ops-csv-section-head{padding:15px 13px}.ops-csv-section-title{gap:9px}.ops-csv-section-title b{line-height:1.5}.ops-csv-section-title small{line-height:1.7}.ops-csv-table-tools{align-items:flex-start;flex-direction:column}.ops-csv-filter{width:100%;justify-content:space-between}.ops-csv-filter select{flex:1;max-width:65%}}

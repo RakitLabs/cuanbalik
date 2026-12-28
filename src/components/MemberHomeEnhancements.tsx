@@ -48,7 +48,7 @@ export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate
   const latest = payouts[0];
   return <div className="member-profile-center">
     {section === "menu" ? <>
-      <div className="member-profile-identity"><div className="member-profile-avatar">{name.slice(0,1).toUpperCase()}</div><div><b>{name}</b><span>{email}</span><small>Member CuanBalik</small><div className="member-id-copy"><code>{memberId}</code><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(memberId);}catch{const field=document.createElement("textarea");field.value=memberId;document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}}}><Copy size={13}/> Salin ID</button></div></div></div>
+      <div className="member-profile-identity"><div className="member-profile-avatar">{name.slice(0,1).toUpperCase()}</div><div><b>{name}</b><span>{email}</span><small>Member FixKembalian</small><div className="member-id-copy"><code>{memberId}</code><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(memberId);}catch{const field=document.createElement("textarea");field.value=memberId;document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}}}><Copy size={13}/> Salin ID</button></div></div></div>
       <div className="member-profile-list">
         {items.map(({ id, label, note, icon: Icon }) => <button type="button" className="member-profile-item" key={id} onClick={() => id === "withdrawals" ? onNavigate("payout") : setSection(id)}><i><Icon size={18}/></i><span><b>{label}</b><small>{note}</small></span><ChevronRight size={16}/></button>)}
       </div>

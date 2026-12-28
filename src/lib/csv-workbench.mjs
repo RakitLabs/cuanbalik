@@ -1,5 +1,5 @@
 export function parseCsvText(input) {
-  const text = String(input ?? "").replace(/^\\uFEFF/, "");
+  const text = String(input ?? "").replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], cell = "", quoted = false;
   for (let i = 0; i < text.length; i += 1) {
@@ -7,8 +7,8 @@ export function parseCsvText(input) {
     if (char === '"' && quoted && text[i + 1] === '"') { cell += '"'; i += 1; }
     else if (char === '"') { quoted = !quoted; }
     else if (char === "," && !quoted) { row.push(cell); cell = ""; }
-    else if ((char === "\\n" || char === "\\r") && !quoted) {
-      if (char === "\\r" && text[i + 1] === "\\n") i += 1;
+    else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[i + 1] === "\n") i += 1;
       row.push(cell); cell = "";
       if (row.some((value) => value.trim() !== "")) rows.push(row);
       row = [];
@@ -18,7 +18,7 @@ export function parseCsvText(input) {
   row.push(cell);
   if (row.some((value) => value.trim() !== "")) rows.push(row);
   if (rows.length < 2) throw new Error("CSV harus memiliki header dan minimal satu baris data.");
-  const headers = rows[0].map((value, index) => (index === 0 ? value.replace(/^\\uFEFF/, "") : value).trim());
+  const headers = rows[0].map((value, index) => (index === 0 ? value.replace(/^\uFEFF/, "") : value).trim());
   if (headers.some((value) => !value)) throw new Error("CSV memiliki nama kolom kosong.");
   const normalized = headers.map((value) => value.toLowerCase());
   if (new Set(normalized).size !== normalized.length) throw new Error("CSV memiliki nama kolom duplikat.");
@@ -38,7 +38,7 @@ export async function sha256(value) {
 
 export function canonicalRowFingerprint(row) {
   const stable = Object.keys(row).sort().reduce((result, key) => {
-    result[key] = String(row[key] ?? "").trim().replace(/\\s+/g, " ");
+    result[key] = String(row[key] ?? "").trim().replace(/\s+/g, " ");
     return result;
   }, {});
   return JSON.stringify(stable);

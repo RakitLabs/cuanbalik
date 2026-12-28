@@ -5,7 +5,9 @@ import { canonicalRowFingerprint, cleanCell, getAliasedField, normalizeColumnKey
 
 type Market = "shopee" | "lazada" | "blibli" | "tiktok" | "tokopedia";
 type TagTarget = "member_reference" | "smart_link" | "click_reference" | "campaign" | "ignore";
+type PreviewStatus = "Selesai" | "Tertunda" | "Tidak Valid" | "Duplikat";
 type PreviewRow = {
+  status:PreviewStatus;
   line:number; orderReference:string; orderAmount:string; commissionAmount:string; cashbackAmount:string;
   storeType:string; productName:string; campaignName:string; purchaseStatus:string;
   tags:Record<string,string>; fingerprint:string; duplicate:boolean; duplicateReason:string;

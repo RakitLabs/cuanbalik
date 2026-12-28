@@ -4,15 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B1110" />
-    <meta name="description" content="CuanBalik — cashback tracker dan smart affiliate link." />
-    <meta name="application-name" content="CuanBalik" />
+    <meta name="description" content="FixKembalian — cashback tracker dan smart affiliate link." />
+    <link rel="canonical" href="https://fixkembalian.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FixKembalian" />
+    <meta property="og:title" content="FixKembalian — Smart Cashback" />
+    <meta property="og:description" content="Kelola cashback, saldo, dan aktivitas affiliate dalam satu tempat." />
+    <meta property="og:url" content="https://fixkembalian.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="FixKembalian — Smart Cashback" />
+    <meta name="twitter:description" content="Kelola cashback, saldo, dan aktivitas affiliate dalam satu tempat." />
+    <meta name="application-name" content="FixKembalian" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="CuanBalik" />
-    <title>CuanBalik — Smart Cashback</title>
+    <meta name="apple-mobile-web-app-title" content="FixKembalian" />
+    <title>FixKembalian — Smart Cashback</title>
   </head>
   <body>
     <div id="root"></div>
@@ -21,7 +30,7 @@
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
-            console.warn("CuanBalik service worker registration failed:", error);
+            console.warn("FixKembalian service worker registration failed:", error);
           });
         });
       }

@@ -1,16 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 
-// CuanBalik member identity and wallet data live in FixKembalian Production.
-// Keep the legacy CuanBalik project URL/key out of this client.
-const url = import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+// Public client credentials for the shared FixKembalian member backend.
+// Publishable keys are intended for browser use; authorization remains enforced by RLS.
+const url = (import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_URL as string | undefined)
+  || "https://fecxlbvomnwksypfgama.supabase.co";
+const key = (import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_PUBLISHABLE_KEY as string | undefined)
+  || "sb_publishable_Map5eXcO5aL2eF9HUMjktw_aev6150q";
 
-export const supabase = url && key ? createClient(url, key, {
+export const supabase = createClient(url, key, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
-}) : null;
+});
 
-export const configReady = Boolean(supabase);
+export const configReady = true;

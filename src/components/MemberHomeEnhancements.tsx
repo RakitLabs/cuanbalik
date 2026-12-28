@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Banknote, ChevronRight, CircleHelp, Copy, LogOut, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Banknote, ChevronRight, CircleHelp, Copy, Eye, EyeOff, LogOut, ShieldCheck, Wallet } from "lucide-react";
 
 type SummaryProps = { name: string; approved: string; pending: string; total: string; balance: number; onNavigate: (page: string) => void };
 
@@ -32,7 +32,7 @@ export function MemberHomeEnhancements({ name, approved, pending, total, balance
 }
 
 type PayItem = { id: string; amount: number; method: string; account_name: string; account_number: string; status: string; created_at: string };
-type ProfileProps = { name: string; email: string; memberId: string; payouts: PayItem[]; onNavigate: (page: string) => void; onSignOut: () => void };
+type ProfileProps = { name: string; email: string; memberId: string; payouts: PayItem[]; onNavigate: (page: string) => void; onSignOut: () => void; onChangePassword: (password: string) => Promise<string|null> };
 
 export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate, onSignOut }: ProfileProps) {
   const [section, setSection] = useState("menu");
@@ -41,7 +41,7 @@ export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate
   const status: Record<string, string> = { pending: "Menunggu", approved: "Diproses", paid: "Selesai", rejected: "Ditolak" };
   const method: Record<string, string> = { dana: "DANA", gopay: "GoPay", shopeepay: "ShopeePay", bank: "Transfer Bank" };
   const items = [
-    { id: "bank", label: "Rekening pencairan", note: "Detail penerima terakhir", icon: Banknote },
+    { id: "security", label: "Keamanan", note: "Ganti password akun", icon: ShieldCheck },\n    { id: "bank", label: "Rekening pencairan", note: "Detail penerima terakhir", icon: Banknote },
     { id: "withdrawals", label: "Riwayat penarikan", note: "Lihat di halaman Tarik Saldo", icon: Wallet },
     { id: "help", label: "Bantuan & informasi", note: "FAQ, S&K, dan Privasi", icon: CircleHelp },
   ];
@@ -56,6 +56,7 @@ export function MemberProfileCenter({ name, email, memberId, payouts, onNavigate
     </> : <>
       <button className="member-profile-back" type="button" onClick={() => setSection("menu")}><ArrowLeft size={16}/> Profil</button>
       {section === "bank" && <><h2>Rekening pencairan</h2><div className="member-profile-info-card">{latest ? <div><b>{method[latest.method] || latest.method}</b><strong>{latest.account_name}</strong><code>{latest.account_number}</code><small>Data dari penarikan terakhir ({date(latest.created_at)}). Hanya tampilan, tidak mengubah rekening.</small></div> : <div><b>Belum ada rekening tersimpan</b><small>Detail penerima akan tampil setelah ada pengajuan pencairan.</small></div>}</div></>}
+      {section === "security" && <><h2>Keamanan akun</h2><form className="member-security-form" onSubmit={async e=>{e.preventDefault();setPasswordMessage("");if(newPassword.length<8){setPasswordMessage("Password minimal 8 karakter.");return;}if(newPassword!==confirmPassword){setPasswordMessage("Konfirmasi password belum sama.");return;}setPasswordBusy(true);try{const error=await onChangePassword(newPassword);if(error)throw new Error(error);setNewPassword("");setConfirmPassword("");setPasswordMessage("Password berhasil diperbarui.");}catch(error:any){setPasswordMessage(error.message||"Gagal memperbarui password.");}finally{setPasswordBusy(false);}}}><p>Gunakan password baru minimal 8 karakter dan jangan bagikan kepada siapa pun.</p><label>Password baru<span className="password-field"><input type={showNew?"text":"password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required/><button type="button" className="password-eye" aria-label={showNew?"Sembunyikan password":"Tampilkan password"} title={showNew?"Sembunyikan password":"Tampilkan password"} onClick={()=>setShowNew(v=>!v)}>{showNew?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label><label>Konfirmasi password baru<span className="password-field"><input type={showConfirm?"text":"password"} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required/><button type="button" className="password-eye" aria-label={showConfirm?"Sembunyikan password":"Tampilkan password"} title={showConfirm?"Sembunyikan password":"Tampilkan password"} onClick={()=>setShowConfirm(v=>!v)}>{showConfirm?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label><button className="btn primary" disabled={passwordBusy}>{passwordBusy?"Menyimpan...":"Simpan password baru"}</button>{passwordMessage&&<p className="notice" role="status">{passwordMessage}</p>}</form></>}
       {section === "help" && <><h2>Bantuan & informasi</h2><div className="member-profile-copy"><b>Bantuan / FAQ</b><p>Cashback masuk setelah transaksi diterima dan divalidasi. Pantau statusnya melalui Riwayat / Mutasi. Untuk kendala, hubungi kanal bantuan resmi FixKembalian. Jangan bagikan password atau OTP.</p><b>Syarat & Ketentuan</b><p>Cashback mengikuti data transaksi, proses validasi marketplace, dan ketentuan resmi FixKembalian. Fitur berlabel Segera belum tersedia untuk transaksi.</p><b>Privasi</b><p>Data profil, saldo, komisi, mutasi, dan penarikan ditampilkan sesuai izin akun yang sedang login. Informasi rekening hanya ditampilkan dari data penarikan yang sudah tercatat.</p></div></>}
     </>}
   </div>;

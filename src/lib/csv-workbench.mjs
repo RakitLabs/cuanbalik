@@ -56,7 +56,7 @@ export function cleanCell(value) {
 }
 
 const FIELD_ALIASES = {
-  order: ["order_id","order_reference","order_sn","orderid","id_pesanan","nomor_pesanan","no_pesanan","order_number","kode_pesanan_affiliate"],
+  order: ["order_id","order_reference","order_sn","orderid","id_pemesanan","id_pesanan","nomor_pesanan","no_pesanan","order_number","kode_pesanan_affiliate"],
   orderAmount: ["order_amount","order_value","total_order_value","nilai_pesanan","harga_pesanan","jumlah_pesanan","total_pesanan"],
   commission: ["commission","commission_amount","estimated_commission","total_commission","komisi","komisi_estimasi","komisi_bersih_affiliate_rp"],
   cashback: ["cashback","cashback_amount","member_cashback","cashback_member"],

@@ -52,18 +52,23 @@ export default function AdminCsvWorkbench(){
     setHeaders([]);setRawRows([]);setPreview([]);setFileDigest("");setChecked(false);setAuditReady(false);setAuditEvents([]);
     setError(message);
   };
+  const readFileText=(file:File)=>new Promise<string>((resolve,reject)=>{
+    if(typeof file.text==="function"){file.text().then(resolve,reject);return;}
+    const reader=new FileReader();reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("Hasil pembacaan file bukan teks."));reader.onerror=()=>reject(reader.error||new Error("Gagal membaca file dari penyimpanan perangkat."));reader.onabort=()=>reject(new Error("Pembacaan file dibatalkan."));reader.readAsText(file,"UTF-8");
+  });
   const onFile=async(file:File|null)=>{
-    reset();setFileName(file?.name||"");
     if(!file)return;
-    setBusy(true);
+    setError("");setBusy(true);setFileName(file.name);
     try{
+      if(!file.name.toLowerCase().endsWith(".csv"))throw new Error("Pilih file berekstensi .csv.");
       if(file.size>10*1024*1024)throw new Error("Ukuran CSV melebihi batas 10 MB.");
-      const text=await file.text();
+      if(file.size===0)throw new Error("File CSV kosong.");
+      const text=await readFileText(file);
       const parsed=parseCsvText(text);
       const digest=await sha256(text);
-      setHeaders(parsed.headers);setRawRows(parsed.rows);setFileDigest(digest);
+      setHeaders(parsed.headers);setRawRows(parsed.rows);setPreview([]);setFileDigest(digest);setChecked(false);setAuditReady(false);
       setAuditEvents([`FILE_SELECTED:${new Date().toISOString()}`,`PARSED_ROWS:${parsed.rows.length}`]);
-    }catch(e){reset(e instanceof Error?e.message:"Gagal membaca CSV.");}
+    }catch(e){setHeaders([]);setRawRows([]);setPreview([]);setFileDigest("");setChecked(false);setAuditReady(false);setError(e instanceof Error?e.message:"Gagal membaca CSV. Coba pilih ulang file.");}
     finally{setBusy(false);}
   };
   const runDuplicateCheck=async()=>{
@@ -141,7 +146,7 @@ export default function AdminCsvWorkbench(){
     <div className="ops-csv-intro"><div><span className="ops-kicker">CSV INTAKE / READ-ONLY RECONCILIATION</span><h2>Impor laporan marketplace</h2><p>Parser, pemetaan tag, preview, dan duplicate guard. Tahap ini tidak menulis ke FixKembalian Production.</p></div><span className="ops-csv-safe"><ShieldCheck size={14}/> READ ONLY</span></div>
     <div className="ops-csv-grid">
       <label className="ops-csv-field"><span>Marketplace</span><select value={market} onChange={(event)=>{setMarket(event.target.value as Market);setChecked(false);setPreview([]);setAuditReady(false);}}>{markets.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label className="ops-csv-field"><span>File laporan (.csv)</span><input type="file" accept=".csv,text/csv" onChange={(event)=>void onFile(event.target.files?.[0]||null)}/></label>
+      <label className="ops-csv-field"><span>File laporan (.csv)</span><input type="file" accept=".csv,text/csv,application/vnd.ms-excel,application/octet-stream" onChange={(event)=>void onFile(event.target.files?.[0]||null)}/></label>
     </div>
     {fileName&&<div className="ops-csv-file"><FileSpreadsheet size={17}/><span><b>{fileName}</b><small>{rawRows.length} baris · SHA-256 {fileDigest.slice(0,18)}…</small></span></div>}
     {error&&<div className="ops-alert"><AlertTriangle size={16}/>{error}</div>}

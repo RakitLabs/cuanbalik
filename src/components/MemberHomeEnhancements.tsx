@@ -19,7 +19,7 @@ export function MemberHomeEnhancements({ name, approved, pending, onNavigate }: 
       <div className="member-services-title"><h2>Pilih layanan</h2><span>Layanan digital</span></div>
       <div className="member-service-grid">
         <button type="button" className="member-service-card" onClick={() => onNavigate("payout")}><i className="member-service-icon active"><Wallet size={19}/></i><span><b>Tarik Saldo</b><small>Ajukan pencairan</small></span><ChevronRight size={15}/></button>
-        {["Transfer","Paket Data","Token PLN","Pulsa"].map(label => <div className="member-service-card disabled" key={label} aria-disabled="true"><i className="member-service-icon muted"><Banknote size={19}/></i><span><b>{label}</b><small>Belum tersedia</small></span><em>Segera</em></div>)}
+        {["Paket Data","Token PLN","Pulsa"].map(label => <div className="member-service-card disabled" key={label} aria-disabled="true"><i className="member-service-icon muted"><Banknote size={19}/></i><span><b>{label}</b><small>Belum tersedia</small></span><em>Segera</em></div>)}
       </div>
     </div>
   </section>;

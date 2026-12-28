@@ -176,3 +176,39 @@ button.member-service-card{cursor:pointer}
 .member-coming-soon{display:grid;justify-items:start;gap:12px;padding:24px}.member-coming-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#eef0ff;color:#4f46e5}.member-coming-soon h2{margin:0;color:#18234b;font:700 19px 'Space Grotesk'}.member-coming-soon p{max-width:560px;margin:0;color:#687391;font-size:11px;line-height:1.7}
 @media(max-width:760px){.member-home-enhancements{gap:15px;margin:15px 0 18px}.member-section-heading h2{font-size:16px}.member-summary-carousel{grid-auto-columns:minmax(76%, 1fr);gap:10px;margin-right:-14px;padding-right:14px}.member-summary-card{min-height:154px;padding:15px}.member-summary-card strong{font-size:22px}.member-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-service-card{min-height:72px;padding:9px;gap:8px}.member-service-icon{width:35px;height:35px}.member-service-card b{font-size:10px}.member-service-card small{font-size:8px}.member-service-card em{font-size:7px;padding:4px 6px}.member-profile-center{padding:13px}.member-profile-history article{align-items:flex-start;flex-direction:column}.member-profile-history em{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){.member-summary-card{transition:none}.member-summary-card:hover{transform:none}}
+
+
+/* Simplified member home: one FixKembalian-inspired cashback summary. */
+.member-home-enhancements{display:grid;gap:18px;margin:18px 0 22px;min-width:0}
+.member-cashback-card{display:grid;gap:12px;padding:22px 22px 18px;border:1px solid rgba(16,185,129,.2);border-radius:22px;background:linear-gradient(125deg,#087f5b 0%,#00a878 58%,#08b98a 100%);color:#fff;box-shadow:0 14px 34px rgba(0,139,94,.16)}
+.member-cashback-greeting{font:700 22px 'Space Grotesk';letter-spacing:-.5px}
+.member-cashback-label{margin-top:4px;color:rgba(255,255,255,.82);font-size:12px;font-weight:700}
+.member-cashback-total{font:700 clamp(28px,4vw,36px) 'Space Grotesk';letter-spacing:-1px}
+.member-cashback-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.24)}
+.member-cashback-breakdown>div{display:grid;gap:5px}
+.member-cashback-breakdown small{color:rgba(255,255,255,.76);font-size:10px}
+.member-cashback-breakdown b{color:#fff;font:700 17px 'Space Grotesk';overflow-wrap:anywhere}
+.member-cashback-history{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin-top:2px;padding:9px 13px;border:1px solid rgba(255,255,255,.35);border-radius:11px;background:rgba(255,255,255,.13);color:#fff;font-size:11px;font-weight:800}
+.member-cashback-history:hover{background:rgba(255,255,255,.22)}
+.member-services-compact{display:grid;gap:12px}
+.member-services-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.member-services-title h2{margin:0;color:#18234b;font:700 17px 'Space Grotesk'}
+.member-services-title>span{color:#8992aa;font-size:10px}
+.member-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.member-service-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;padding:10px 11px;border:1px solid #e2e7f2;border-radius:13px;background:#fff;color:#263154;text-align:left}
+.member-service-card>span{display:grid;gap:4px;min-width:0;flex:1}
+.member-service-card b{font-size:10px}.member-service-card small{color:#8992aa;font-size:9px;line-height:1.35}
+.member-service-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:#eef0ff;color:#4f46e5;font-style:normal}
+.member-service-icon.active{background:#eaf7ef;color:#16804a}.member-service-icon.muted{background:#f1f4f9;color:#7b86a0}
+.member-service-card em{flex:none;padding:4px 7px;border:1px solid #f0d9a6;border-radius:20px;background:#fff8e8;color:#9a6700;font-size:8px;font-style:normal;font-weight:800}
+.member-service-card.disabled{opacity:.86}
+.member-profile-center{display:grid;gap:13px;padding:16px}
+.member-profile-identity{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e2e7f2;border-radius:13px;background:#f8faff}
+.member-profile-list{display:grid;border:1px solid #e2e7f2;border-radius:13px;overflow:hidden}
+.member-profile-item{display:flex;align-items:center;gap:11px;min-height:60px;padding:10px 12px;border:0;border-bottom:1px solid #edf0f7;background:#fff;color:#263154;text-align:left}
+.member-profile-item:last-child{border-bottom:0}
+.member-profile-signout{min-height:42px}
+.member-profile-center>h2{margin:2px 0 0;color:#18234b;font:700 18px 'Space Grotesk'}
+.member-profile-info-card{padding:14px}
+.member-profile-copy{padding:14px}
+@media(max-width:760px){.member-home-enhancements{gap:16px;margin:14px 0 18px}.member-cashback-card{gap:10px;padding:19px 17px 15px;border-radius:19px}.member-cashback-greeting{font-size:20px}.member-cashback-breakdown b{font-size:15px}.member-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-service-card{min-height:64px;padding:9px;gap:8px}.member-service-icon{width:33px;height:33px}.member-service-card b{font-size:9px}.member-service-card small{font-size:8px}.member-service-card em{font-size:7px;padding:4px 6px}.member-profile-center{padding:12px}}

@@ -113,3 +113,7 @@
 .ops-csv-row-invalid td{background:#fffafa}
 .ops-csv-empty-filter{padding:18px;text-align:center;color:#64748b;font-size:10px}
 @media(max-width:760px){.ops-csv-section-head{padding:15px 13px}.ops-csv-section-title{gap:9px}.ops-csv-section-title b{line-height:1.5}.ops-csv-section-title small{line-height:1.7}.ops-csv-table-tools{align-items:flex-start;flex-direction:column}.ops-csv-filter{width:100%;justify-content:space-between}.ops-csv-filter select{flex:1;max-width:65%}}
+
+.ops-status.ops-status-no-tag{background:#eef2f6;color:#475569;border:1px solid #cbd5e1}
+.ops-csv-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.ops-csv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, ArrowDownToLine, ArrowLeft, ArrowRightLeft, BadgeHelp, Banknote, BookOpen, ChevronRight, CircleHelp, FileText, LockKeyhole, LogOut, ShieldCheck, Smartphone, Wallet } from "lucide-react";
+import { Activity, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowRightLeft, Banknote, BookOpen, ChevronRight, CircleHelp, FileText, LockKeyhole, LogOut, ShieldCheck, Smartphone, Wallet } from "lucide-react";
 
 type SummaryProps = {
   approved: string;

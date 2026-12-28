@@ -36,7 +36,8 @@ export default function AdminCsvWorkbench(){
   const [fileDigest,setFileDigest]=useState("");
   const [headers,setHeaders]=useState<string[]>([]);
   const [rawRows,setRawRows]=useState<Record<string,string>[]>([]);
-  const [mapping,setMapping]=useState<Record<string,TagTarget>>(()=>defaultsForMarket("shopee"));\n  const [statusFilter,setStatusFilter]=useState<"Semua"|PreviewStatus>("Semua");
+  const [mapping,setMapping]=useState<Record<string,TagTarget>>(()=>defaultsForMarket("shopee"));
+  const [statusFilter,setStatusFilter]=useState<"Semua"|PreviewStatus>("Semua");
   const [preview,setPreview]=useState<PreviewRow[]>([]);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
@@ -45,9 +46,10 @@ export default function AdminCsvWorkbench(){
   const [auditEvents,setAuditEvents]=useState<string[]>([]);
   const counts=useMemo(()=>({
     total:preview.length,duplicates:preview.filter((row)=>row.duplicate).length,
-    accepted:preview.filter((row)=>!row.duplicate).length
+    accepted:preview.filter((row)=>row.status!=="Duplikat"&&row.status!=="Tidak Valid").length
   }),[preview]);
-  const restricted=market==="tiktok"||market==="tokopedia";\n  const visiblePreview=useMemo(()=>preview.filter((row)=>statusFilter==="Semua"||row.status===statusFilter),[preview,statusFilter]);
+  const restricted=market==="tiktok"||market==="tokopedia";
+  const visiblePreview=useMemo(()=>preview.filter((row)=>statusFilter==="Semua"||row.status===statusFilter),[preview,statusFilter]);
   const providerCodes=market==="shopee"?["shopee","shopee_direct"]:[market];
 
   const reset=(message="")=>{

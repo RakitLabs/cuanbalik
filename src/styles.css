@@ -22,3 +22,7 @@
 @keyframes buySlideUp{from{opacity:.7;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:761px){.buy-sheet-backdrop{align-items:center}.buy-sheet-grip{display:none}}
 @media(max-width:760px){.buy-sheet-backdrop{padding:0}.buy-sheet{border-radius:20px 20px 0 0;padding:13px 20px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:600px}.generated-row{align-items:flex-start;flex-wrap:wrap}.generated-row>span{min-width:100%}.generated-actions{margin-left:auto}}
+
+/* FixKembalian DEV brand and safe CSV preview */
+.fix-brand{font-weight:800;letter-spacing:-1.2px;color:#f4fff8}
+.csv-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:10px 0;padding:12px;border-radius:10px;background:rgba(3,12,8,.55);color:#bfe9d0;font-size:10px;line-height:1.6}

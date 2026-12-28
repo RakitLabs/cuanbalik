@@ -45,7 +45,7 @@ export function canonicalRowFingerprint(row) {
 }
 
 export function normalizeColumnKey(value) {
-  return String(value ?? "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+  return String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .trim().toLowerCase().replace(/[.]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
@@ -63,7 +63,7 @@ const FIELD_ALIASES = {
   storeType: ["store_type","tipe_toko"],
   productName: ["product_name","nama_barang","nama_barange"],
   campaignName: ["campaign_name","kampanye_partner","kampanye_partnerr"],
-  purchaseStatus: ["purchase_status","status_pembelian","status_pemebelian"]
+  purchaseStatus: ["purchase_status","status_pembelian","status_pemebelian","status_pesanan"]
 };
 
 export function getAliasedField(row, field) {
@@ -84,7 +84,7 @@ export function parseLocalizedAmount(value) {
   let normalized = text;
   if (comma >= 0 && dot >= 0) {
     const decimal = comma > dot ? "," : ".";
-    const thousands = decimal === "," ? /\\./g : /,/g;
+    const thousands = decimal === "," ? /\./g : /,/g;
     normalized = text.replace(thousands, "").replace(decimal, ".");
   } else if (comma >= 0 || dot >= 0) {
     const separator = comma >= 0 ? "," : ".";

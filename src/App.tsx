@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, BadgeCheck, CheckCircle2, ChevronDown, CircleDollarSign, ClipboardList, Copy, FileSpreadsheet, House, LayoutDashboard, Link2, LogOut, Menu, Plus, RefreshCw, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Target, UserRound, Wallet, X, Zap } from "lucide-react";
 import { configReady, supabase } from "./lib/supabase";
+import AdminOpsWorkbench from "./components/AdminOpsWorkbench";
 import "./styles.css";
 
 type Market = "shopee" | "lazada" | "blibli";
@@ -28,6 +29,7 @@ return <main className="auth-shell"><div className="brand"><span className="bran
 
 export default function App(){
 const [session,setSession]=useState<any>(null),[profile,setProfile]=useState<any>(null),[cash,setCash]=useState<Cash[]>([]),[payouts,setPayouts]=useState<Pay[]>([]),[ledger,setLedger]=useState<Ledger[]>([]),[walletBalance,setWalletBalance]=useState(0) ,[watch]=useState<Watch[]>([]);
+const [adminAccess,setAdminAccess]=useState<"checking"|"admin"|"member"|"error">("checking");
 const [page,setPage]=useState("overview"),[mobile,setMobile]=useState(false),[busy,setBusy]=useState(false),[toast,setToast]=useState(""),[market,setMarket]=useState<Market>("shopee"),[smartMarket,setSmartMarket]=useState<SmartMarket>("shopee");
 const [url,setUrl]=useState(""),[batch,setBatch]=useState(""),[generated,setGenerated]=useState<string[]>([]);
 const [activeSmartLink,setActiveSmartLink]=useState(""),[activeSmartMarket,setActiveSmartMarket]=useState<SmartMarket>("shopee"),[showBuySheet,setShowBuySheet]=useState(false);
@@ -35,10 +37,10 @@ const [orderValue,setOrderValue]=useState(250000),[commission,setCommission]=use
 const [title,setTitle]=useState(""),[watchUrl,setWatchUrl]=useState(""),[target,setTarget]=useState(""),[file,setFile]=useState<File|null>(null),[csvResult,setCsvResult]=useState("");
 const [search,setSearch]=useState("");
 const [payoutAmount,setPayoutAmount]=useState("");const [payoutMethod,setPayoutMethod]=useState<"dana"|"gopay"|"shopeepay"|"bank">("dana");const [payoutAccountName,setPayoutAccountName]=useState("");const [payoutAccountNumber,setPayoutAccountNumber]=useState("");const [requestKey,setRequestKey]=useState("");
-const admin=false; // Owner/admin operations stay in FixKembalian, not in the CuanBalik member client.
+const admin=adminAccess==="admin";
 const name=profile?.full_name||session?.user?.email?.split("@")[0]||"Member";
 const notify=(m:string)=>{setToast(m);window.setTimeout(()=>setToast(""),3500);};
-const load=useCallback(async()=>{if(!supabase||!session?.user?.id)return;
+const load=useCallback(async()=>{if(!supabase||!session?.user?.id||adminAccess!=="member")return;
 const uid=session.user.id;
 const [p,w,c,t,po]=await Promise.all([
 supabase.from("profiles").select("id,full_name,role,referral_code").eq("id",uid).maybeSingle(),
@@ -47,11 +49,12 @@ supabase.from("affiliate_commissions").select("id,provider_code,order_reference,
 supabase.from("wallet_transactions").select("id,transaction_type,amount,description,reference_id,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(100),
 supabase.from("withdrawals").select("id,amount,method,account_name,account_number,status,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(100)]);
 if(p.error)throw p.error;if(w.error)throw w.error;if(c.error)throw c.error;if(t.error)throw t.error;if(po.error)throw po.error;
-setProfile(p.data);setWalletBalance(Number(w.data?.balance||0));setCash((c.data||[]) as Cash[]);setLedger((t.data||[]) as Ledger[]);setPayouts((po.data||[]) as Pay[]);},[session]);
+setProfile(p.data);setWalletBalance(Number(w.data?.balance||0));setCash((c.data||[]) as Cash[]);setLedger((t.data||[]) as Ledger[]);setPayouts((po.data||[]) as Pay[]);},[session,adminAccess]);
 useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(x=>setSession(x.data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe();},[]);
+useEffect(()=>{let active=true;if(!session){setAdminAccess("checking");return()=>{active=false;};}setAdminAccess("checking");supabase.rpc("is_admin").then(({data,error})=>{if(!active)return;setAdminAccess(error?"error":data===true?"admin":"member");},()=>{if(active)setAdminAccess("error");});return()=>{active=false;};},[session]);
 useEffect(()=>{const readPage=()=>{const candidate=window.location.hash.slice(1);return validPages.includes(candidate)?candidate:"overview";};const initial=readPage();window.history.replaceState({...window.history.state,cuanbalik:true,page:initial},"",window.location.href);const onPopState=(event:PopStateEvent)=>{const candidate=event.state?.cuanbalik&&validPages.includes(event.state.page)?event.state.page:readPage();setPage(candidate);setMobile(false);};window.addEventListener("popstate",onPopState);return()=>window.removeEventListener("popstate",onPopState);},[]);
 useEffect(()=>{load().catch((e:any)=>notify(e.message||"Gagal memuat data member."));},[load]);
-useEffect(()=>{const client=supabase;if(!client||!session)return;const ch=client.channel("cuanbalik-member-live").on("postgres_changes",{event:"*",schema:"public",table:"affiliate_commissions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"wallet_transactions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"withdrawals",filter:`user_id=eq.${session.user.id}`},load).subscribe();return()=>{void client.removeChannel(ch);};},[session,load]);
+useEffect(()=>{const client=supabase;if(!client||!session||adminAccess!=="member")return;const ch=client.channel("cuanbalik-member-live").on("postgres_changes",{event:"*",schema:"public",table:"affiliate_commissions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"wallet_transactions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"withdrawals",filter:`user_id=eq.${session.user.id}`},load).subscribe();return()=>{void client.removeChannel(ch);};},[session,load,adminAccess]);
 const approved=useMemo(()=>cash.filter(x=>x.status==="validated").reduce((a,x)=>a+Number(x.cashback_amount||0),0),[cash]);
 const pending=useMemo(()=>cash.filter(x=>x.status==="pending").reduce((a,x)=>a+Number(x.cashback_amount||0),0),[cash]);
 const createLink=async(_raw:string,_selectedMarket:SmartMarket):Promise<string>=>{throw new Error("Pembuatan smart link baru sedang disiapkan di Batch 3.2. Link cb_ yang sudah dibuat tetap aktif dan bisa dibuka seperti biasa.");};
@@ -67,6 +70,9 @@ const signout=async()=>{await supabase?.auth.signOut();setSession(null);};
 const navigate=(next:string)=>{if(!validPages.includes(next))return;if(next===page){setMobile(false);return;}window.history.pushState({cuanbalik:true,page:next},"",`${window.location.pathname}${window.location.search}#${next}`);setPage(next);setMobile(false);};
 if(!configReady)return <main className="auth-shell"><div className="auth-card glass"><h1>Environment belum diatur</h1><p>Tambahkan VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY.</p></div></main>;
 if(!session)return <Auth/>;
+if(adminAccess==="checking")return <main className="ops-gate"><section><span className="ops-kicker">CUANBALIK ACCESS CONTROL</span><h1>Memverifikasi hak akses</h1><p>Memeriksa role melalui RPC FixKembalian.</p></section></main>;
+if(adminAccess==="error")return <main className="ops-gate"><section><span className="ops-kicker">ACCESS CHECK FAILED</span><h1>Akses belum dapat diverifikasi</h1><p>Workspace tidak dibuka karena pemeriksaan otorisasi backend gagal. Coba masuk ulang atau periksa koneksi.</p><button className="ops-button" onClick={signout}>Keluar</button></section></main>;
+if(admin)return <AdminOpsWorkbench email={session.user.email||"Admin"} onSignOut={signout}/>;
 return <div className="app-shell"><aside className={"sidebar "+(mobile?"open":"")}><div className="brand"><span className="brand-icon"><Wallet/></span>cuan<span className="mint">balik</span></div><small className="side-label">WORKSPACE</small><nav>{nav.map(([id,label,Icon]:any)=><button key={id} className={"nav-item "+(page===id?"active":"")} onClick={()=>navigate(id)}><Icon size={17}/>{label}</button>)}</nav><div className="side-bottom"><div className="mini-brand"><Sparkles size={16}/><span><b>CuanBalik Wallet</b><small>Belanja, kumpulkan cashback</small></span></div><button className="nav-item" onClick={signout}><LogOut size={17}/>Keluar</button></div></aside>{mobile&&<button className="scrim" onClick={()=>setMobile(false)} aria-label="Tutup menu"/>}
 <main className="main-area"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="crumb"><span className="crumb-kicker">CUANBALIK</span><span>/</span> {nav.find(x=>x[0]===page)?.[1]||"Akun"}</div><div className="top-right"><span className="live-badge"><i/> LIVE SYNC</span><button className="icon-btn" onClick={load}><RefreshCw size={16}/></button><span className="avatar">{name.slice(0,1).toUpperCase()}</span><span className="user-name"><b>{name}</b><small>{admin?"Owner / Admin":"Member"}</small></span><ChevronDown size={14}/></div></header>
 <div className="content">

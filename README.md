@@ -1,6 +1,6 @@
-# CuanBalik
+# FixKembalian
 
-Obsidian Mint cashback dashboard (React + Vite + Supabase).
+FixKembalian cashback dashboard (React + Vite + Supabase).
 
 ## Local development
 1. Copy `.env.example` to `.env.local`.

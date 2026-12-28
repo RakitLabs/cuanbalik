@@ -1,8 +1,8 @@
-/* CuanBalik service worker.
+/* FixKembalian service worker.
  * Only caches same-origin static files under /assets/ and /icons/.
  * Never caches navigations, API responses, auth/session data, or user data.
  */
-const CACHE_NAME = "cuanbalik-static-v1";
+const CACHE_NAME = "fixkembalian-static-v2";
 const STATIC_PREFIXES = ["/assets/", "/icons/"];
 
 self.addEventListener("install", (event) => {
@@ -12,7 +12,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith("cuanbalik-") && key !== CACHE_NAME)
+    await Promise.all(keys.filter((key) => (key.startsWith("cuanbalik-") || key.startsWith("fixkembalian-")) && key !== CACHE_NAME)
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());

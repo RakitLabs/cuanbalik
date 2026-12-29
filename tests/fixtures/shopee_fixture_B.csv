@@ -1,0 +1,7 @@
+order_id,order_amount,commission,purchase_status,product_name,tracking_token,sub_id,Tag_link1,Tag_link2,Tag_link3,Tag_link4,Tag_link5
+SPH-10002,"Rp 1.234",123,Selesai,Produk B imported again,,,,,cb_test_memberA_token0000000000000001,,
+SPH-10004,"88.888,88","8.888,88",Dibatalkan,Produk D conflicting duplicate,,,,,cb_test_memberA_token0000000000000002,,
+SPH-20001,"45.000,00","4.500,00",Selesai,Produk G,,,,,cb_test_memberA_token0000000000000001,,
+SPH-20002,"12.345,67","1.234,56",Selesai,Produk H,,,,,,,
+SPH-20003,"10.000,00","1.000,00",Selesai,Produk I,,,,cb_test_memberA_token0000000000000001,,,
+SPH-20004,"7.500,00","750,00",Selesai,Produk J,,,,,cb_test_other_member_token0000000000000001,,

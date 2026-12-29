@@ -70,8 +70,27 @@ jobs:
       - name: Set up Bubblewrap CLI
         run: npm install --global @bubblewrap/cli
 
+      - name: Configure Bubblewrap non-interactively
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          JDK_ROOT="${JAVA_HOME:?JAVA_HOME must be set by setup-java}"
+          test -x "$JDK_ROOT/bin/java"
+          test -x "$SDK_ROOT/platform-tools/adb"
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\\n' "$JDK_ROOT" "$SDK_ROOT" > "$HOME/.bubblewrap/config.json"
+          chmod 600 "$HOME/.bubblewrap/config.json"
+          node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync(process.env.HOME+"/.bubblewrap/config.json","utf8")); if(!c.jdkPath || !c.androidSdkPath) process.exit(1); console.log("Bubblewrap config paths are present; values intentionally omitted.")'
+          echo "Bubblewrap configured with the runner JDK 17 and installed Android SDK."
+
       - name: Validate live FixKembalian PWA with Bubblewrap
-        run: bubblewrap validate --url=https://fixkembalian.vercel.app
+        shell: bash
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          bubblewrap validate --url=https://fixkembalian.vercel.app </dev/null
 
       - name: Verify checked-in TWA configuration
         shell: bash

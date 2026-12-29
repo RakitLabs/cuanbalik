@@ -57,8 +57,8 @@ test("Shopee fixture B detects identical prior imports and conflicting prior ord
 });
 
 test("parser rejects both extra and missing columns, duplicate normalized headers and malformed quotes", () => {
-  assert.throws(() => parseCsvText("id,name\\n1,a,b"), /kolom|column/i);
-  assert.throws(() => parseCsvText("id,name\\n1"), /kolom|column/i);
-  assert.throws(() => parseCsvText("Tag-link1,tag_link1\\na,b"), /duplikat|duplicate/i);
-  assert.throws(() => parseCsvText('id,name\\n1,"open'), /kutip|quote/i);
+  assert.throws(() => parseCsvText("id,name\n1,a,b"), /kolom|column/i);
+  assert.throws(() => parseCsvText("id,name\n1"), /kolom|column/i);
+  assert.throws(() => parseCsvText("Tag-link1,tag_link1\na,b"), /duplikat|duplicate/i);
+  assert.throws(() => parseCsvText('id,name\n1,"open'), /kutip|quote/i);
 });

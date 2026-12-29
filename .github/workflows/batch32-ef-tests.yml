@@ -1,0 +1,26 @@
+name: Batch 3.2 E-F isolated model tests
+on:
+  push:
+    branches:
+      - feat/batch32-ef-review-status-design-20261229
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/lib/batch32-review-status.mjs"
+      - "tests/batch32-review-status.test.mjs"
+      - "docs/batch32-ef-and-token-contract-draft.md"
+      - ".github/workflows/batch32-ef-tests.yml"
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Run all isolated regression tests
+        run: npm test
+      - name: Verify app build remains unchanged
+        run: npm run build

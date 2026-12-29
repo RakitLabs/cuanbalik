@@ -79,7 +79,7 @@ jobs:
           test -x "$JDK_ROOT/bin/java"
           test -x "$SDK_ROOT/platform-tools/adb"
           mkdir -p "$HOME/.bubblewrap"
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\\n' "$JDK_ROOT" "$SDK_ROOT" > "$HOME/.bubblewrap/config.json"
+          printf '%s\\n' "{\"jdkPath\":\"$JDK_ROOT\",\"androidSdkPath\":\"$SDK_ROOT\"}" > "$HOME/.bubblewrap/config.json"
           chmod 600 "$HOME/.bubblewrap/config.json"
           node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync(process.env.HOME+"/.bubblewrap/config.json","utf8")); if(!c.jdkPath || !c.androidSdkPath) process.exit(1); console.log("Bubblewrap config paths are present; values intentionally omitted.")'
           echo "Bubblewrap configured with the runner JDK 17 and installed Android SDK."

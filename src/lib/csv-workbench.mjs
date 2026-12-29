@@ -1,5 +1,5 @@
 export function parseCsvText(input) {
-  const text = String(input ?? "").replace(/^\\uFEFF/, "");
+  const text = String(input ?? "").replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], cell = "", quoted = false;
   for (let i = 0; i < text.length; i += 1) {
@@ -38,14 +38,14 @@ export async function sha256(value) {
 
 export function canonicalRowFingerprint(row) {
   const stable = Object.keys(row).sort().reduce((result, key) => {
-    result[key] = String(row[key] ?? "").trim().replace(/\\s+/g, " ");
+    result[key] = String(row[key] ?? "").trim().replace(/\s+/g, " ");
     return result;
   }, {});
   return JSON.stringify(stable);
 }
 
 export function normalizeColumnKey(value) {
-  return String(value ?? "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+  return String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .trim().toLowerCase().replace(/[.]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
@@ -79,8 +79,8 @@ export function getAliasedField(row, field) {
 export function parseLocalizedAmount(value, options = {}) {
   const raw = cleanCell(value);
   if (!raw) return null;
-  const text = raw.replace(/(?:IDR|Rp\\.?)/gi, "").replace(/\\s/g, "").replace(/[^0-9,.-]/g, "");
-  if (!text || !/^-?\\d[\\d.,]*$/.test(text)) return null;
+  const text = raw.replace(/(?:IDR|Rp\.?)/gi, "").replace(/\s/g, "").replace(/[^0-9,.-]/g, "");
+  if (!text || !/^-?\d[\d.,]*$/.test(text)) return null;
   if (options.locale === "id-ID") {
     const negative = text.startsWith("-");
     const unsigned = negative ? text.slice(1) : text;
@@ -109,7 +109,7 @@ export function parseLocalizedAmount(value, options = {}) {
   let normalized = text;
   if (comma >= 0 && dot >= 0) {
     const decimal = comma > dot ? "," : ".";
-    const thousands = decimal === "," ? /\\./g : /,/g;
+    const thousands = decimal === "," ? /\./g : /,/g;
     normalized = text.replace(thousands, "").replace(decimal, ".");
   } else if (comma >= 0 || dot >= 0) {
     const separator = comma >= 0 ? "," : ".";

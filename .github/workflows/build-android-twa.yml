@@ -102,7 +102,57 @@ jobs:
           CI: "true"
         run: |
           set -euo pipefail
-          bubblewrap validate --url=https://fixkembalian.vercel.app </dev/null
+          LOG_FILE="$RUNNER_TEMP/bubblewrap-validate.log"
+          for attempt in 1 2; do
+            set +e
+            bubblewrap validate --url=https://fixkembalian.vercel.app </dev/null 2>&1 | tee "$LOG_FILE"
+            VALIDATE_STATUS=${PIPESTATUS[0]}
+            set -e
+            if [[ "$VALIDATE_STATUS" -eq 0 ]]; then
+              echo "Bubblewrap live PWA validation passed."
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP[^0-9]*429|status 429|Too Many Requests' "$LOG_FILE"; then
+              echo "::error::Bubblewrap validation failed for a reason other than PageSpeed HTTP 429."
+              exit "$VALIDATE_STATUS"
+            fi
+            if [[ "$attempt" -eq 1 ]]; then
+              echo "::warning::PageSpeed Insights rate-limited the validation (HTTP 429); retrying once after 5 seconds."
+              sleep 5
+            fi
+          done
+
+          echo "::warning::PageSpeed Insights still returns HTTP 429. Falling back to direct production PWA endpoint checks."
+          MANIFEST_FILE="$RUNNER_TEMP/fixkembalian-manifest.json"
+          ASSETLINKS_FILE="$RUNNER_TEMP/fixkembalian-assetlinks.json"
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+            --output "$MANIFEST_FILE" \
+            --write-out 'manifest_http_status=%{http_code}\n' \
+            https://fixkembalian.vercel.app/manifest.webmanifest > "$RUNNER_TEMP/manifest-status.txt"
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+            --output "$ASSETLINKS_FILE" \
+            --write-out 'assetlinks_http_status=%{http_code}\n' \
+            https://fixkembalian.vercel.app/.well-known/assetlinks.json > "$RUNNER_TEMP/assetlinks-status.txt"
+          cat "$RUNNER_TEMP/manifest-status.txt" "$RUNNER_TEMP/assetlinks-status.txt"
+          grep -qx 'manifest_http_status=200' "$RUNNER_TEMP/manifest-status.txt"
+          grep -qx 'assetlinks_http_status=200' "$RUNNER_TEMP/assetlinks-status.txt"
+          node - "$MANIFEST_FILE" "$ASSETLINKS_FILE" <<'NODE'
+          const fs = require("fs");
+          const [manifestPath, assetlinksPath] = process.argv.slice(2);
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+          const assetlinks = JSON.parse(fs.readFileSync(assetlinksPath, "utf8"));
+          if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) throw new Error("manifest.webmanifest must contain a JSON object");
+          if (typeof manifest.start_url !== "string" || !manifest.start_url.startsWith("/")) throw new Error("manifest start_url is missing or invalid");
+          if (!Array.isArray(assetlinks)) throw new Error("assetlinks.json must contain a JSON array");
+          const statement = assetlinks.find((entry) =>
+            entry?.target?.namespace === "android_app" &&
+            entry?.target?.package_name === "id.rakitlabs.cuanbalik" &&
+            Array.isArray(entry?.target?.sha256_cert_fingerprints) &&
+            entry.target.sha256_cert_fingerprints.includes("65:29:58:A9:96:3C:6A:06:53:3A:03:B1:E3:9E:AE:1B:98:DC:5A:CA:40:98:39:01:05:BE:F6:B1:37:A5:D6:B2")
+          );
+          if (!statement) throw new Error("Live assetlinks.json does not contain the expected package and existing SHA-256 fingerprint");
+          console.log("Fallback PASS: manifest JSON/start_url valid; assetlinks JSON/package/fingerprint valid.");
+          NODE
 
       - name: Verify checked-in TWA configuration
         shell: bash

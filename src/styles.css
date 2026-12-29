@@ -253,3 +253,84 @@ button.member-service-card{cursor:pointer}
 .member-id-copy code{max-width:100%;overflow-wrap:anywhere;color:#687391;font-size:9px}
 .member-id-copy button{display:inline-flex;align-items:center;gap:4px;border:1px solid #dfe5f2;border-radius:8px;background:#fff;padding:5px 8px;color:#4f46e5;font-size:9px;font-weight:800}
 @media(max-width:760px){.sidebar nav,.sidebar .side-label{display:none!important}.activity-section{display:grid;gap:12px}.member-payout-progress{padding:12px}}
+
+
+/* Auth, account security and persistent theme controls. */
+.password-field{position:relative;display:block}
+.password-field input{padding-right:48px!important}
+.password-visibility{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#697493}
+.password-visibility:hover{background:#eef0ff;color:#4f46e5}
+.forgot-link{justify-self:end;border:0;background:transparent;color:#4f46e5;font-size:11px;font-weight:800;padding:2px 0}
+.forgot-link:disabled{opacity:.5}
+.auth-top-actions{position:absolute;top:18px;right:18px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid #dfe4f2;border-radius:11px;background:#fff;color:#4338ca;font-size:11px;font-weight:800;white-space:nowrap}
+.theme-toggle:hover{background:#eef0ff}
+.top-right .theme-toggle{min-height:34px}
+.theme-account-item .theme-switch{width:38px;height:22px;padding:3px;border-radius:99px;background:#dce2f1;display:flex;align-items:center;justify-content:flex-start}
+.theme-account-item .theme-switch i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002}
+.theme-account-item .theme-switch.is-dark{justify-content:flex-end;background:#4f46e5}
+.member-password-form{display:grid;gap:13px;padding:16px;border:1px solid #e2e7f2;border-radius:14px;background:#f8faff}
+.member-password-form label{display:grid;gap:7px;color:#4e5878;font-size:11px;font-weight:700}
+.member-password-form input{width:100%;padding:12px;border:1px solid #dfe4f0;border-radius:11px;background:#fff;color:#172044;font:inherit}
+.member-password-form input:focus{outline:0;border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.member-password-form small{color:#78819a;font-size:10px;line-height:1.5}
+.member-password-form .notice{margin:0}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 82% -12%,rgba(79,70,229,.18),transparent 38%),linear-gradient(180deg,#101426 0%,#0b1020 100%);color:#e7eaf7}
+html[data-theme="dark"] .main-area{color:#e7eaf7}
+html[data-theme="dark"] .topbar{background:rgba(18,24,47,.92);border-bottom-color:#2a3154}
+html[data-theme="dark"] .crumb,html[data-theme="dark"] .top-right{color:#c2c9e2}
+html[data-theme="dark"] .crumb span{color:#6f789b}
+html[data-theme="dark"] .theme-toggle{background:#202849;border-color:#3a4675;color:#c7d2fe}
+html[data-theme="dark"] .theme-toggle:hover{background:#2b3762}
+html[data-theme="dark"] .content,html[data-theme="dark"] .heading h1,html[data-theme="dark"] .auth-card h1{color:#edf0ff}
+html[data-theme="dark"] .heading p,html[data-theme="dark"] .auth-card p,html[data-theme="dark"] .muted{color:#a1aac8}
+html[data-theme="dark"] .glass,html[data-theme="dark"] .auth-card{background:#171e38;border-color:#2b3558;box-shadow:0 12px 34px rgba(0,0,0,.24)}
+html[data-theme="dark"] .panel-title h2,html[data-theme="dark"] .stat strong,html[data-theme="dark"] .receipt-head b,html[data-theme="dark"] .receipt-money b,html[data-theme="dark"] .sim-result h2,html[data-theme="dark"] .sim-total{color:#edf0ff}
+html[data-theme="dark"] .stat-top,html[data-theme="dark"] th,html[data-theme="dark"] td,html[data-theme="dark"] .field,html[data-theme="dark"] .review-row b{color:#c2c9e2}
+html[data-theme="dark"] td,html[data-theme="dark"] .review-row,html[data-theme="dark"] .quick button{border-color:#2b3558}
+html[data-theme="dark"] .receipt,html[data-theme="dark"] .generated,html[data-theme="dark"] .info,html[data-theme="dark"] .member-profile-info-card,html[data-theme="dark"] .member-profile-copy,html[data-theme="dark"] .member-password-form{background:#1c2545;border-color:#354166;color:#c6cee8}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[data-theme="dark"] .field textarea,html[data-theme="dark"] .auth-card input,html[data-theme="dark"] .search,html[data-theme="dark"] .member-password-form input{background:#10172d;border-color:#394568;color:#edf0ff}
+html[data-theme="dark"] .auth-card label,html[data-theme="dark"] .member-password-form label{color:#c6cee8}
+html[data-theme="dark"] .member-profile-list{border-color:#354166}
+html[data-theme="dark"] .member-profile-item{background:#1b2340;border-color:#303b60;color:#e7eaf7}
+html[data-theme="dark"] .member-profile-identity{background:#1c2545;border-color:#354166}
+html[data-theme="dark"] .member-profile-identity b,html[data-theme="dark"] .member-profile-identity span,html[data-theme="dark"] .member-profile-info-card b,html[data-theme="dark"] .member-profile-info-card span,html[data-theme="dark"] .member-profile-info-card strong,html[data-theme="dark"] .member-profile-info-card code,html[data-theme="dark"] .member-profile-copy h3,html[data-theme="dark"] .member-profile-copy b{color:#e7eaf7}
+html[data-theme="dark"] .member-profile-info-card small,html[data-theme="dark"] .member-profile-history small,html[data-theme="dark"] .member-profile-item small{color:#a1aac8}
+html[data-theme="dark"] .member-profile-signout{background:#321f35;border-color:#75465a;color:#ffb4c1}
+html[data-theme="dark"] .member-profile-back{color:#a5b4fc}
+html[data-theme="dark"] .member-profile-copy{color:#c6cee8}
+html[data-theme="dark"] .member-service-card,html[data-theme="dark"] .member-payout-progress{background:#1b2340;border-color:#354166;color:#e7eaf7}
+html[data-theme="dark"] .member-services-title h2,html[data-theme="dark"] .member-payout-progress b{color:#edf0ff}
+html[data-theme="dark"] .member-cashback-card{color:#fff}
+html[data-theme="dark"] .mobile-bottom-nav{background:rgba(23,30,56,.96);border-color:#303b60}
+html[data-theme="dark"] .mobile-nav-item{color:#a1aac8}
+html[data-theme="dark"] .mobile-nav-item.active{background:#2b3762;color:#c7d2fe}
+html[data-theme="dark"] .footer{border-color:#303b60;color:#a1aac8}
+html[data-theme="dark"] .notice{background:#242e54;border-color:#3c4a7d;color:#c7d2fe!important}
+html[data-theme="dark"] .buy-sheet{background:#171e38;border-color:#354166}
+html[data-theme="dark"] .buy-sheet h2{color:#edf0ff}
+html[data-theme="dark"] .buy-sheet p,html[data-theme="dark"] .buy-sheet-note{color:#a1aac8}
+@media(max-width:760px){.auth-top-actions{top:10px;right:10px}.auth-shell{padding-top:64px}.top-right .theme-toggle{min-height:32px;padding:6px 8px;font-size:10px}}
+
+
+/* High-contrast FixKembalian brand and navigation labels in dark theme. */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .crumb,
+html[data-theme="dark"] .crumb-kicker,
+html[data-theme="dark"] .heading h1,
+html[data-theme="dark"] .panel-title h2,
+html[data-theme="dark"] .member-services-title h2 {
+  color: #f4f6ff !important;
+}
+html[data-theme="dark"] .crumb span {
+  color: #9aa7ca !important;
+}
+html[data-theme="dark"] .crumb-kicker {
+  letter-spacing: 1.1px;
+  text-shadow: 0 0 12px rgba(165, 180, 252, .12);
+}
+html[data-theme="dark"] .brand-icon {
+  color: #ffffff;
+}

@@ -79,9 +79,21 @@ jobs:
           test -x "$JDK_ROOT/bin/java"
           test -x "$SDK_ROOT/platform-tools/adb"
           mkdir -p "$HOME/.bubblewrap"
-          printf '%s\\n' "{\"jdkPath\":\"$JDK_ROOT\",\"androidSdkPath\":\"$SDK_ROOT\"}" > "$HOME/.bubblewrap/config.json"
+          export BUBBLEWRAP_JDK_ROOT="$JDK_ROOT"
+          export BUBBLEWRAP_ANDROID_SDK_ROOT="$SDK_ROOT"
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const config = {
+            jdkPath: process.env.BUBBLEWRAP_JDK_ROOT,
+            androidSdkPath: process.env.BUBBLEWRAP_ANDROID_SDK_ROOT
+          };
+          fs.writeFileSync(path.join(process.env.HOME, ".bubblewrap", "config.json"), JSON.stringify(config) + String.fromCharCode(10), { mode: 0o600 });
+          const parsed = JSON.parse(fs.readFileSync(path.join(process.env.HOME, ".bubblewrap", "config.json"), "utf8"));
+          if (!parsed.jdkPath || !parsed.androidSdkPath) process.exit(1);
+          console.log("Bubblewrap config JSON is valid; path values intentionally omitted.");
+          NODE
           chmod 600 "$HOME/.bubblewrap/config.json"
-          node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync(process.env.HOME+"/.bubblewrap/config.json","utf8")); if(!c.jdkPath || !c.androidSdkPath) process.exit(1); console.log("Bubblewrap config paths are present; values intentionally omitted.")'
           echo "Bubblewrap configured with the runner JDK 17 and installed Android SDK."
 
       - name: Validate live FixKembalian PWA with Bubblewrap

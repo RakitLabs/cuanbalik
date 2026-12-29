@@ -1,0 +1,36 @@
+{
+  "packageId": "id.rakitlabs.cuanbalik",
+  "host": "fixkembalian.vercel.app",
+  "name": "FixKembalian",
+  "launcherName": "FixKembalian",
+  "display": "standalone",
+  "orientation": "portrait",
+  "startUrl": "/",
+  "themeColor": "#0B1110",
+  "themeColorDark": "#0B1110",
+  "backgroundColor": "#0B1110",
+  "navigationColor": "#0B1110",
+  "navigationColorDark": "#0B1110",
+  "iconUrl": "https://fixkembalian.vercel.app/icons/icon-512.svg",
+  "maskableIconUrl": "https://fixkembalian.vercel.app/icons/icon-maskable-512.svg",
+  "webManifestUrl": "https://fixkembalian.vercel.app/manifest.webmanifest",
+  "fallbackType": "webview",
+  "splashScreenFadeOutDuration": 300,
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "minSdkVersion": 23,
+  "signingKey": {
+    "path": "${CB_KEYSTORE_FILE}",
+    "alias": "${CB_KEY_ALIAS}"
+  },
+  "fingerprints": [
+    {
+      "name": "Existing production signing certificate (must match current assetlinks.json)",
+      "value": "65:29:58:A9:96:3C:6A:06:53:3A:03:B1:E3:9E:AE:1B:98:DC:5A:CA:40:98:39:01:05:BE:F6:B1:37:A5:D6:B2"
+    }
+  ],
+  "shortcuts": [],
+  "features": {}
+}

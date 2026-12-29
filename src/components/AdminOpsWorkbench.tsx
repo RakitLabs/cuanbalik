@@ -35,6 +35,7 @@ export default function AdminOpsWorkbench({email,onSignOut}:{email:string;onSign
   ["csv","Import & Rekonsiliasi",FileSpreadsheet,"CSV"],
   ["commissions","Antrean Komisi / Cashback",ClipboardList,String(commissions.length)],
   ["withdrawals","Antrean Withdraw",Wallet,String(withdrawals.length)],
+  ["members","Daftar Member",Users,String(members.length)],
   ["router","Status Router",Router,"2"]
  ];
  return <div className="ops-shell">

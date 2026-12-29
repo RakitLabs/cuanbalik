@@ -1,25 +1,24 @@
-# CuanBalik Android TWA release setup (Batch 5)
+# FixKembalian Android TWA release setup
 
 Package ID: `id.rakitlabs.cuanbalik`
-Production origin: `https://cuanbalik.vercel.app`
+Production origin: `https://fixkembalian.vercel.app`
+Bubblewrap configuration: `twa-manifest.json`
 
-## GitHub Actions secrets required
+## Existing GitHub Actions signing secret names
 
-Add these repository Actions secrets before running **CuanBalik Android TWA (signed APK + AAB)**:
+The existing workflow references these repository Actions secrets (values are never printed or changed):
 
-- `CB_KEYSTORE_BASE64`: base64-encoded release JKS file.
-- `CB_KEYSTORE_PASSWORD`: keystore password.
-- `CB_KEY_ALIAS`: key alias.
-- `CB_KEY_PASSWORD`: key password.
+- `CB_KEYSTORE_BASE64`
+- `CB_KEYSTORE_PASSWORD`
+- `CB_KEY_ALIAS`
+- `CB_KEY_PASSWORD`
 
-Never commit the JKS file or passwords. Keep a secure offline backup of the release keystore; losing it prevents future updates signed with the same app identity.
+The workflow validates that all four are present, restores the existing keystore in the ephemeral runner, and compares its certificate SHA-256 with the existing `public/.well-known/assetlinks.json`. A mismatch stops the build. Do not rotate or replace signing material as part of this PR.
 
-## Signing certificate fingerprint
+## Build and safety checks
 
-After creating the release keystore, obtain its SHA-256 certificate fingerprint with `keytool -list -v -keystore <release.jks> -alias <alias>`. Replace the all-zero fingerprint in `public/.well-known/assetlinks.json` with the exact colon-separated SHA-256 value, commit, and deploy. The fingerprint must match the certificate used to sign the APK/AAB.
+The existing Android Browser Helper project is built with JDK 17, Android SDK 35, and Gradle. Bubblewrap CLI validates the live PWA before the Android project is built. The workflow builds signed APK and AAB, checks the merged TWA manifest and WebView fallback, verifies signatures, and uploads both files as a 30-day artifact.
 
-## Build
+The workflow runs for this draft pull request. It does not publish to Google Play and does not modify `assetlinks.json`, signing secrets, or the keystore in the repository.
 
-Run the workflow manually from GitHub Actions or push a tag matching `android-v*`. It builds both `assembleRelease` (APK) and `bundleRelease` (AAB), then uploads them as a 30-day artifact.
-
-This repository contains a minimal Android Browser Helper Trusted Web Activity launcher project. It is Gradle-based and uses the same Android TWA runtime library commonly used by Bubblewrap-generated projects. It does not yet publish to Google Play.
+A successful CI build is not a substitute for installing the APK on a physical Android device. Perform one cold-start test after downloading the artifact.

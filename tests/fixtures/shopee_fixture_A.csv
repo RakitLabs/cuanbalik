@@ -1,0 +1,8 @@
+order_id,order_amount,commission,purchase_status,product_name,tracking_token,sub_id,Tag_link1,Tag_link2,Tag_link3,Tag_link4,Tag_link5
+SPH-10001,"1.234,56","123,45",Selesai,Produk A,,,,,cb_test_memberA_token0000000000000001,,
+SPH-10002,"Rp 1.234",123,Selesai,Produk B,,,,,cb_test_memberA_token0000000000000001,,
+SPH-10003,"250.000,00","12.500,00",Pesanan Dibuat,Produk C,,,,,,,
+SPH-10003,"250.000,00","12.500,00",Pesanan Dibuat,Produk C duplicate row,,,,,cb_test_memberA_token0000000000000001,,
+SPH-10004,"99.999,99","9.999,99",Selesai,Produk D,,,cb_test_memberA_token0000000000000001,,cb_test_memberA_token0000000000000002,,
+SPH-10005,"1,234.56","12,34",Selesai,Produk E,,,,,cb_test_memberA_token0000000000000001,,
+SPH-10006,teks-bukan-angka,0,Selesai,Produk F,,,,,cb_test_memberA_token0000000000000001,,

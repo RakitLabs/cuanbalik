@@ -2,6 +2,14 @@ name: CuanBalik Android TWA (signed APK + AAB)
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-android-twa.yml"
+      - "twa-manifest.json"
+      - "android/**"
+      - "public/manifest.webmanifest"
+      - "public/icons/**"
   push:
     branches:
       - main
@@ -58,6 +66,99 @@ jobs:
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Set up Bubblewrap CLI
+        run: npm install --global @bubblewrap/cli
+
+      - name: Configure Bubblewrap non-interactively
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          JDK_ROOT="${JAVA_HOME:?JAVA_HOME must be set by setup-java}"
+          test -x "$JDK_ROOT/bin/java"
+          test -x "$SDK_ROOT/platform-tools/adb"
+          mkdir -p "$HOME/.bubblewrap"
+          export BUBBLEWRAP_JDK_ROOT="$JDK_ROOT"
+          export BUBBLEWRAP_ANDROID_SDK_ROOT="$SDK_ROOT"
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const config = {
+            jdkPath: process.env.BUBBLEWRAP_JDK_ROOT,
+            androidSdkPath: process.env.BUBBLEWRAP_ANDROID_SDK_ROOT
+          };
+          fs.writeFileSync(path.join(process.env.HOME, ".bubblewrap", "config.json"), JSON.stringify(config) + String.fromCharCode(10), { mode: 0o600 });
+          const parsed = JSON.parse(fs.readFileSync(path.join(process.env.HOME, ".bubblewrap", "config.json"), "utf8"));
+          if (!parsed.jdkPath || !parsed.androidSdkPath) process.exit(1);
+          console.log("Bubblewrap config JSON is valid; path values intentionally omitted.");
+          NODE
+          chmod 600 "$HOME/.bubblewrap/config.json"
+          echo "Bubblewrap configured with the runner JDK 17 and installed Android SDK."
+
+      - name: Validate live FixKembalian PWA with Bubblewrap
+        shell: bash
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          LOG_FILE="$RUNNER_TEMP/bubblewrap-validate.log"
+          for attempt in 1 2; do
+            set +e
+            bubblewrap validate --url=https://fixkembalian.vercel.app </dev/null 2>&1 | tee "$LOG_FILE"
+            VALIDATE_STATUS=${PIPESTATUS[0]}
+            set -e
+            if [[ "$VALIDATE_STATUS" -eq 0 ]]; then
+              echo "Bubblewrap live PWA validation passed."
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP[^0-9]*429|status 429|Too Many Requests' "$LOG_FILE"; then
+              echo "::error::Bubblewrap validation failed for a reason other than PageSpeed HTTP 429."
+              exit "$VALIDATE_STATUS"
+            fi
+            if [[ "$attempt" -eq 1 ]]; then
+              echo "::warning::PageSpeed Insights rate-limited the validation (HTTP 429); retrying once after 5 seconds."
+              sleep 5
+            fi
+          done
+
+          echo "::warning::PageSpeed Insights still returns HTTP 429. Falling back to direct production PWA endpoint checks."
+          MANIFEST_FILE="$RUNNER_TEMP/fixkembalian-manifest.json"
+          ASSETLINKS_FILE="$RUNNER_TEMP/fixkembalian-assetlinks.json"
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+            --output "$MANIFEST_FILE" \
+            --write-out 'manifest_http_status=%{http_code}\n' \
+            https://fixkembalian.vercel.app/manifest.webmanifest > "$RUNNER_TEMP/manifest-status.txt"
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+            --output "$ASSETLINKS_FILE" \
+            --write-out 'assetlinks_http_status=%{http_code}\n' \
+            https://fixkembalian.vercel.app/.well-known/assetlinks.json > "$RUNNER_TEMP/assetlinks-status.txt"
+          cat "$RUNNER_TEMP/manifest-status.txt" "$RUNNER_TEMP/assetlinks-status.txt"
+          grep -qx 'manifest_http_status=200' "$RUNNER_TEMP/manifest-status.txt"
+          grep -qx 'assetlinks_http_status=200' "$RUNNER_TEMP/assetlinks-status.txt"
+          node - "$MANIFEST_FILE" "$ASSETLINKS_FILE" <<'NODE'
+          const fs = require("fs");
+          const [manifestPath, assetlinksPath] = process.argv.slice(2);
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+          const assetlinks = JSON.parse(fs.readFileSync(assetlinksPath, "utf8"));
+          if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) throw new Error("manifest.webmanifest must contain a JSON object");
+          if (typeof manifest.start_url !== "string" || !manifest.start_url.startsWith("/")) throw new Error("manifest start_url is missing or invalid");
+          if (!Array.isArray(assetlinks)) throw new Error("assetlinks.json must contain a JSON array");
+          const statement = assetlinks.find((entry) =>
+            entry?.target?.namespace === "android_app" &&
+            entry?.target?.package_name === "id.rakitlabs.cuanbalik" &&
+            Array.isArray(entry?.target?.sha256_cert_fingerprints) &&
+            entry.target.sha256_cert_fingerprints.includes("65:29:58:A9:96:3C:6A:06:53:3A:03:B1:E3:9E:AE:1B:98:DC:5A:CA:40:98:39:01:05:BE:F6:B1:37:A5:D6:B2")
+          );
+          if (!statement) throw new Error("Live assetlinks.json does not contain the expected package and existing SHA-256 fingerprint");
+          console.log("Fallback PASS: manifest JSON/start_url valid; assetlinks JSON/package/fingerprint valid.");
+          NODE
+
+      - name: Verify checked-in TWA configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e 'const c=require("./twa-manifest.json"); if(c.host!=="fixkembalian.vercel.app" || c.packageId!=="id.rakitlabs.cuanbalik" || c.startUrl!=="/") process.exit(1); console.log("TWA configuration target and package verified.")'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -164,7 +265,7 @@ jobs:
             "android.support.FILE_PROVIDER_PATHS"
             "android.intent.action.VIEW"
             "android.intent.category.BROWSABLE"
-            "cuanbalik.vercel.app"
+            "fixkembalian.vercel.app"
           )
           for required in "${required_entries[@]}"; do
             if ! grep -Fq "$required" "$MANIFEST_DUMP"; then
@@ -172,7 +273,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Merged APK manifest contains the TWA launcher, verified app-link, and splash FileProvider entries."
+          echo "Merged APK manifest contains the FixKembalian TWA launcher, verified app-link, WebView fallback, and splash FileProvider entries."
 
       - name: Verify APK and AAB outputs
         shell: bash

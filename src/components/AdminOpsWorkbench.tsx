@@ -21,7 +21,7 @@ export default function AdminOpsWorkbench({email,onSignOut}:{email:string;onSign
  const load=useCallback(async()=>{
   if(!supabase)return;
   setLoading(true);setError("");
-  const [c,w]=await Promise.all([
+  const [c,w,p]=await Promise.all([
    supabase.from("affiliate_commissions").select("id,user_id,provider_code,order_reference,commission_amount,cashback_amount,status,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(200),
    supabase.from("withdrawals").select("id,user_id,amount,method,account_name,account_number,status,created_at").in("status",["pending","approved"]).order("created_at",{ascending:true}).limit(200),
    supabase.from("profiles").select("id,full_name,role,referral_code").order("full_name",{ascending:true}).limit(500)

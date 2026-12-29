@@ -8,7 +8,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
-            android:name="id.rakitlabs.cuanbalik.FixKembalianLauncherActivity"
+            android:name="id.rakitlabs.cuanbalik.CuanBalikLauncherActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <meta-data

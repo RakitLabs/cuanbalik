@@ -4,16 +4,16 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="CuanBalik"
+        android:label="FixKembalian"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
-            android:name="id.rakitlabs.cuanbalik.CuanBalikLauncherActivity"
+            android:name="id.rakitlabs.cuanbalik.FixKembalianLauncherActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://cuanbalik.vercel.app/" />
+                android:value="https://fixkembalian.vercel.app/" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/cuanbalik_status_bar" />
@@ -50,7 +50,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="cuanbalik.vercel.app" />
+                <data android:scheme="https" android:host="fixkembalian.vercel.app" />
             </intent-filter>
         </activity>
 

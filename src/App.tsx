@@ -79,7 +79,7 @@ const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:sel
 if(error)throw error;
 const row=Array.isArray(data)?data[0]:data;
 if(!row?.tracking_token||!/^cb_[a-f0-9]{32}$/.test(row.tracking_token))throw new Error("Token tracking tidak valid dari Supabase.");
-const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\\/$/,"");
+const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\/$/,"");
 return base+"/r/"+row.tracking_token;
 };
 const single=async()=>{setBusy(true);try{const r=await createLink(url.trim(),smartMarket);setGenerated([r]);setActiveSmartLink(r);setActiveSmartMarket(smartMarket);setShowBuySheet(true);setUrl("");notify("Smart link dibuat.");load();}catch(e:any){notify(e.message);}finally{setBusy(false);}};

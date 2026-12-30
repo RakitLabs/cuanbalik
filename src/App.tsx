@@ -66,7 +66,22 @@ useEffect(()=>{load().catch((e:any)=>notify(e.message||"Gagal memuat data member
 useEffect(()=>{const client=supabase;if(!client||!session||adminAccess!=="member")return;const ch=client.channel("cuanbalik-member-live").on("postgres_changes",{event:"*",schema:"public",table:"affiliate_commissions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"wallet_transactions",filter:`user_id=eq.${session.user.id}`},load).on("postgres_changes",{event:"*",schema:"public",table:"withdrawals",filter:`user_id=eq.${session.user.id}`},load).subscribe();return()=>{void client.removeChannel(ch);};},[session,load,adminAccess]);
 const approved=useMemo(()=>cash.filter(x=>x.status==="validated").reduce((a,x)=>a+Number(x.cashback_amount||0),0),[cash]);
 const pending=useMemo(()=>cash.filter(x=>x.status==="pending").reduce((a,x)=>a+Number(x.cashback_amount||0),0),[cash]);
-const createLink=async(_raw:string,_selectedMarket:SmartMarket):Promise<string>=>{throw new Error("Pembuatan smart link baru sedang disiapkan di Batch 3.2. Link cb_ yang sudah dibuat tetap aktif dan bisa dibuka seperti biasa.");};
+const createLink=async(raw:string,selectedMarket:SmartMarket):Promise<string>=>{
+if(!supabase)throw new Error("Supabase belum terhubung.");
+let destination:URL;
+try{destination=new URL(raw);}catch{throw new Error("URL produk tidak valid.");}
+if(destination.protocol!=="https:"||destination.username||destination.password||destination.port)throw new Error("Gunakan URL HTTPS resmi tanpa kredensial atau port khusus.");
+const host=destination.hostname.toLowerCase();
+const domains:Record<SmartMarket,string[]>={shopee:["shopee.co.id","s.shopee.co.id","shp.ee","id.shp.ee","shope.ee"],lazada:["lazada.co.id","s.lazada.co.id","lazada.com","lzd.co"],blibli:["blibli.com","blib.li","blibli.onelink.me"],tiktok:["tiktok.com","www.tiktok.com","shop.tiktok.com","vt.tiktok.com","vm.tiktok.com","vt.tokopedia.com","tk.tokopedia.com"]};
+const allowed=domains[selectedMarket].some(domain=>selectedMarket==="tiktok"?host===domain:(host===domain||host.endsWith("."+domain)));
+if(!allowed)throw new Error("Domain URL tidak sesuai marketplace yang dipilih.");
+const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:selectedMarket,p_original_url:destination.toString()});
+if(error)throw error;
+const row=Array.isArray(data)?data[0]:data;
+if(!row?.tracking_token||!/^cb_[a-f0-9]{32}$/.test(row.tracking_token))throw new Error("Token tracking tidak valid dari Supabase.");
+const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\\/$/,"");
+return base+"/r/"+row.tracking_token;
+};
 const single=async()=>{setBusy(true);try{const r=await createLink(url.trim(),smartMarket);setGenerated([r]);setActiveSmartLink(r);setActiveSmartMarket(smartMarket);setShowBuySheet(true);setUrl("");notify("Smart link dibuat.");load();}catch(e:any){notify(e.message);}finally{setBusy(false);}};
 const multi=async()=>{const urls=batch.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);setBusy(true);const out:string[]=[];for(const u of urls){try{out.push(await createLink(u,smartMarket));}catch{out.push("GAGAL: "+u);}}setGenerated(out);setActiveSmartMarket(smartMarket);setBusy(false);load();notify("Batch selesai.");};
 const addWatch=async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.from("price_watchlist").insert({user_id:session.user.id,marketplace:market,product_title:title,product_url:watchUrl,target_price:target?Number(target):null});setBusy(false);if(error)notify(error.message);else{setTitle("");setWatchUrl("");setTarget("");notify("Produk disimpan.");load();}};

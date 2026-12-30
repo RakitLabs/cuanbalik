@@ -1,17 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Public client credentials for the shared FixKembalian member backend.
-// Publishable keys are intended for browser use; authorization remains enforced by RLS.
-const url = (import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_URL as string | undefined)
-  || "https://fecxlbvomnwksypfgama.supabase.co";
-const key = (import.meta.env.VITE_FIXKEMBALIAN_SUPABASE_PUBLISHABLE_KEY as string | undefined)
-  || "sb_publishable_Map5eXcO5aL2eF9HUMjktw_aev6150q";
+// CuanBalik's original Supabase project remains the single source of truth.
+// Publishable keys are browser-safe; RLS and auth.uid() enforce row access.
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)
+  || "https://ryjfovewdzdhuugagspg.supabase.co";
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)
+  || "sb_publishable_PCUtDySw_9ed3ig5GbhzHg_yYZ4zunI";
 
 export const supabase = createClient(url, key, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
   },
 });
 

@@ -77,19 +77,22 @@ const allowed=domains[selectedMarket].some(domain=>selectedMarket==="tiktok"?hos
 if(!allowed)throw new Error("Domain URL tidak sesuai marketplace yang dipilih.");
 let trackingDestination=destination.toString();
 if(selectedMarket==="shopee"){
-  // Follow the proven FixKembalian/Shopee an_redir flow directly.
-  // Normalize Shopee's affiliate share path to its canonical product path;
-  // do not depend on a resolver endpoint or follow an affiliate redirect.
+  // Support both canonical product URLs and Shopee short share URLs.
+  // Short links are kept as origin_link so Shopee resolves its own short code
+  // inside the affiliate redirect; the browser must not fetch them cross-origin.
+  const isShortHost=["s.shopee.co.id","shp.ee","id.shp.ee","shope.ee"].includes(host);
   const productUrl=new URL(destination.toString());
-  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname==="www.shopee.co.id"))throw new Error("URL harus berasal dari Shopee Indonesia.");
-  const sharePath=productUrl.pathname.match(/^\/opaanlp\/(\d+)\/(\d+)\/?$/i);
-  if(sharePath)productUrl.pathname="/product/"+sharePath[1]+"/"+sharePath[2];
-  if(!/^\/product\/\d+\/\d+\/?$/i.test(productUrl.pathname))throw new Error("URL Shopee harus mengarah ke halaman produk yang valid.");
+  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname==="www.shopee.co.id"||isShortHost))throw new Error("URL harus berasal dari Shopee Indonesia.");
+  if(isShortHost){
+    if(!/^\/[A-Za-z0-9_-]{5,80}\/?$/.test(productUrl.pathname))throw new Error("Format link pendek Shopee tidak valid.");
+  }else{
+    const sharePath=productUrl.pathname.match(/^\/opaanlp\/(\d+)\/(\d+)\/?$/i);
+    if(sharePath)productUrl.pathname="/product/"+sharePath[1]+"/"+sharePath[2];
+    if(!/^\/product\/\d+\/\d+\/?$/i.test(productUrl.pathname))throw new Error("URL Shopee harus mengarah ke halaman produk yang valid.");
+  }
 
-  // Remove attribution inherited from the source/short link before applying
-  // CuanBalik's verified Master Affiliate ID and the member-specific SubID.
-  // In particular, mmp_pid can carry a different an_... publisher ID and
-  // override the intended Master attribution after Shopee redirects.
+  // Remove inherited affiliate attribution before applying CuanBalik's
+  // Master Affiliate ID and member-specific SubID.
   for(const key of [...productUrl.searchParams.keys()]){
     const normalized=key.toLowerCase();
     if(
@@ -105,8 +108,6 @@ if(selectedMarket==="shopee"){
   }
   const affiliateId=String(import.meta.env.VITE_SHOPEE_AFFILIATE_ID||"11393331057").trim();
   if(!/^\d{6,20}$/.test(affiliateId))throw new Error("Konfigurasi Shopee Affiliate ID tidak valid.");
-  // Use the exact proven Shopee an_redir format, with the authenticated
-  // Supabase member UID embedded in SubID for report reconciliation.
   const memberId=session.user.id;
   const subId="CuanBalik-"+memberId;
   const wrapped=new URL("https://s.shopee.co.id/an_redir");

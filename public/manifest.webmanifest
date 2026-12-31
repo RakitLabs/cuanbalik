@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "FixKembalian",
-  "short_name": "FixKembalian",
-  "description": "Cashback tracker dan smart affiliate link FixKembalian.",
+  "name": "CuanBalik",
+  "short_name": "CuanBalik",
+  "description": "Cashback tracker dan smart affiliate link CuanBalik.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,6 +1,6 @@
-# FixKembalian
+# CuanBalik
 
-FixKembalian cashback dashboard (React + Vite + Supabase).
+CuanBalik cashback dashboard (React + Vite + Supabase).
 
 ## Local development
 1. Copy `.env.example` to `.env.local`.

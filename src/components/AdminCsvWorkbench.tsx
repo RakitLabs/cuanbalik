@@ -130,7 +130,7 @@ export default function AdminCsvWorkbench(){
         else if(orderReference&&commissionValue!==null)status="Tertunda";
         let duplicateReason="";
         let reason="Status sumber marketplace perlu ditinjau.";
-        if(orderKey&&existing.has(orderReference.trim().toLowerCase()))duplicateReason="Order sudah ada di FixKembalian (read-only check).";
+        if(orderKey&&existing.has(orderReference.trim().toLowerCase()))duplicateReason="Order sudah ada di CuanBalik (read-only check).";
         else if(orderKey&&seenOrders.has(orderKey))duplicateReason="Order duplikat di dalam file yang sama.";
         else if(seenFingerprints.has(fingerprint))duplicateReason="Fingerprint baris identik sudah muncul di file.";
         if(orderKey)seenOrders.add(orderKey);
@@ -163,13 +163,13 @@ export default function AdminCsvWorkbench(){
     };
     const blob=new Blob([JSON.stringify(audit,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const anchor=document.createElement("a");
-    anchor.href=url;anchor.download=`fixkembalian-reconciliation-${market}-${fileDigest.slice(0,12)}.json`;
+    anchor.href=url;anchor.download=`cuanbalik-reconciliation-${market}-${fileDigest.slice(0,12)}.json`;
     document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
     setAuditReady(true);
   };
 
   return <div className="ops-csv">
-    <div className="ops-csv-intro"><div><span className="ops-kicker">CSV INTAKE / READ-ONLY RECONCILIATION</span><h2>Impor laporan marketplace</h2><p>Parser, pemetaan tag, preview, dan duplicate guard. Tahap ini tidak menulis ke FixKembalian Production.</p></div><span className="ops-csv-safe"><ShieldCheck size={14}/> READ ONLY</span></div>
+    <div className="ops-csv-intro"><div><span className="ops-kicker">CSV INTAKE / READ-ONLY RECONCILIATION</span><h2>Impor laporan marketplace</h2><p>Parser, pemetaan tag, preview, dan duplicate guard. Tahap ini tidak menulis ke CuanBalik Production.</p></div><span className="ops-csv-safe"><ShieldCheck size={14}/> READ ONLY</span></div>
     <div className="ops-csv-grid">
       <label className="ops-csv-field"><span>Marketplace</span><select value={market} onChange={(event)=>{setMarket(event.target.value as Market);setMapping(defaultsForMarket(event.target.value as Market));setStatusFilter("Semua");setChecked(false);setPreview([]);setAuditReady(false);}}>{markets.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
       <label className="ops-csv-field"><span>File laporan (.csv)</span><input type="file" accept=".csv,text/csv,application/vnd.ms-excel,application/octet-stream" onChange={(event)=>void onFile(event.target.files?.[0]||null)}/></label>

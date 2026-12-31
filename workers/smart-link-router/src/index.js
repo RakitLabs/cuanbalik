@@ -87,7 +87,7 @@ export default {
       const origin = request.headers.get("origin") || "";
       const allowedOrigin =
         origin === "https://cuanbalik.vercel.app" ||
-        origin === "https://fixkembalian.vercel.app" ||
+        origin === "https://cuanbalik.vercel.app" ||
         /^https:\/\/[a-z0-9-]+-rakit-labs\.vercel\.app$/.test(origin);
       const corsHeaders = allowedOrigin ? {
         "access-control-allow-origin": origin,

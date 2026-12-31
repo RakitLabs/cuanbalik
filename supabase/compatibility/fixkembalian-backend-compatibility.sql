@@ -60,7 +60,7 @@ end; $$;
 revoke all on function public.request_withdrawal(numeric,text,text,text,text) from public;
 grant execute on function public.request_withdrawal(numeric,text,text,text,text) to authenticated;
 
-create or replace function public.sync_cuanbalik_profile_fields()
+create or replace function public.sync_fixkembalian_profile_fields()
 returns trigger language plpgsql security invoker set search_path = ''
 as $$
 begin
@@ -69,14 +69,14 @@ begin
  if new.referral_code is null then new.referral_code:='CB-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)); end if;
  return new;
 end; $$;
-drop trigger if exists sync_cuanbalik_profile_fields on public.profiles;
-create trigger sync_cuanbalik_profile_fields before insert or update of display_name,full_name on public.profiles for each row execute function public.sync_cuanbalik_profile_fields();
+drop trigger if exists sync_fixkembalian_profile_fields on public.profiles;
+create trigger sync_fixkembalian_profile_fields before insert or update of display_name,full_name on public.profiles for each row execute function public.sync_fixkembalian_profile_fields();
 
-create or replace function public.ensure_cuanbalik_wallet()
+create or replace function public.ensure_fixkembalian_wallet()
 returns trigger language plpgsql security invoker set search_path = ''
 as $$ begin insert into public.wallets(user_id) values(new.id) on conflict(user_id) do nothing; return new; end; $$;
 insert into public.wallets(user_id) select id from auth.users on conflict(user_id) do nothing;
 drop trigger if exists create_wallet_for_new_profile on public.profiles;
-create trigger create_wallet_for_new_profile after insert on public.profiles for each row execute function public.ensure_cuanbalik_wallet();
+create trigger create_wallet_for_new_profile after insert on public.profiles for each row execute function public.ensure_fixkembalian_wallet();
 
 commit;

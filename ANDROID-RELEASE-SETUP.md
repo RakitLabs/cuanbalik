@@ -1,7 +1,7 @@
-# FixKembalian Android TWA release setup
+# CuanBalik Android TWA release setup
 
 Package ID: `id.rakitlabs.cuanbalik`
-Production origin: `https://fixkembalian.vercel.app`
+Production origin: `https://cuanbalik.vercel.app`
 Bubblewrap configuration: `twa-manifest.json`
 
 ## Existing GitHub Actions signing secret names

@@ -100,7 +100,7 @@ if(selectedMarket==="shopee"){
       normalized.startsWith("utm_")
     )productUrl.searchParams.delete(key);
   }
-  const affiliateId=String(import.meta.env.VITE_SHOPEE_AFFILIATE_ID||"11393331057").trim();
+  const affiliateId="11393331057"; // CuanBalik Master Affiliate ID; do not override from deployment env.
   if(!/^\d{6,20}$/.test(affiliateId))throw new Error("Konfigurasi Shopee Affiliate ID tidak valid.");
   const memberCode=String(profile?.referral_code||"").replace(/[^a-z0-9]/gi,"").toLowerCase()||session.user.id.replace(/-/g,"").slice(0,10);
   const linkCode=crypto.randomUUID().replace(/-/g,"").slice(0,8);

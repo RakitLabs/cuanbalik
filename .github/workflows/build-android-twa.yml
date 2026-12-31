@@ -96,7 +96,7 @@ jobs:
           chmod 600 "$HOME/.bubblewrap/config.json"
           echo "Bubblewrap configured with the runner JDK 17 and installed Android SDK."
 
-      - name: Validate live FixKembalian PWA with Bubblewrap
+      - name: Validate live CuanBalik PWA with Bubblewrap
         shell: bash
         env:
           CI: "true"
@@ -105,7 +105,7 @@ jobs:
           LOG_FILE="$RUNNER_TEMP/bubblewrap-validate.log"
           for attempt in 1 2; do
             set +e
-            bubblewrap validate --url=https://fixkembalian.vercel.app </dev/null 2>&1 | tee "$LOG_FILE"
+            bubblewrap validate --url=https://cuanbalik.vercel.app </dev/null 2>&1 | tee "$LOG_FILE"
             VALIDATE_STATUS=${PIPESTATUS[0]}
             set -e
             if [[ "$VALIDATE_STATUS" -eq 0 ]]; then
@@ -123,16 +123,16 @@ jobs:
           done
 
           echo "::warning::PageSpeed Insights still returns HTTP 429. Falling back to direct production PWA endpoint checks."
-          MANIFEST_FILE="$RUNNER_TEMP/fixkembalian-manifest.json"
-          ASSETLINKS_FILE="$RUNNER_TEMP/fixkembalian-assetlinks.json"
+          MANIFEST_FILE="$RUNNER_TEMP/cuanbalik-manifest.json"
+          ASSETLINKS_FILE="$RUNNER_TEMP/cuanbalik-assetlinks.json"
           curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
             --output "$MANIFEST_FILE" \
             --write-out 'manifest_http_status=%{http_code}\n' \
-            https://fixkembalian.vercel.app/manifest.webmanifest > "$RUNNER_TEMP/manifest-status.txt"
+            https://cuanbalik.vercel.app/manifest.webmanifest > "$RUNNER_TEMP/manifest-status.txt"
           curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
             --output "$ASSETLINKS_FILE" \
             --write-out 'assetlinks_http_status=%{http_code}\n' \
-            https://fixkembalian.vercel.app/.well-known/assetlinks.json > "$RUNNER_TEMP/assetlinks-status.txt"
+            https://cuanbalik.vercel.app/.well-known/assetlinks.json > "$RUNNER_TEMP/assetlinks-status.txt"
           cat "$RUNNER_TEMP/manifest-status.txt" "$RUNNER_TEMP/assetlinks-status.txt"
           grep -qx 'manifest_http_status=200' "$RUNNER_TEMP/manifest-status.txt"
           grep -qx 'assetlinks_http_status=200' "$RUNNER_TEMP/assetlinks-status.txt"
@@ -158,7 +158,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e 'const c=require("./twa-manifest.json"); if(c.host!=="fixkembalian.vercel.app" || c.packageId!=="id.rakitlabs.cuanbalik" || c.startUrl!=="/") process.exit(1); console.log("TWA configuration target and package verified.")'
+          node -e 'const c=require("./twa-manifest.json"); if(c.host!=="cuanbalik.vercel.app" || c.packageId!=="id.rakitlabs.cuanbalik" || c.startUrl!=="/") process.exit(1); console.log("TWA configuration target and package verified.")'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -265,7 +265,7 @@ jobs:
             "android.support.FILE_PROVIDER_PATHS"
             "android.intent.action.VIEW"
             "android.intent.category.BROWSABLE"
-            "fixkembalian.vercel.app"
+            "cuanbalik.vercel.app"
           )
           for required in "${required_entries[@]}"; do
             if ! grep -Fq "$required" "$MANIFEST_DUMP"; then
@@ -273,7 +273,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Merged APK manifest contains the FixKembalian TWA launcher, verified app-link, WebView fallback, and splash FileProvider entries."
+          echo "Merged APK manifest contains the CuanBalik TWA launcher, verified app-link, WebView fallback, and splash FileProvider entries."
 
       - name: Verify APK and AAB outputs
         shell: bash

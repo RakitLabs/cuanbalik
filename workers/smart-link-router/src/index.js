@@ -79,7 +79,7 @@ export default {
       return json({
         ok: true,
         service: "cuanbalik-smart-link-router",
-        version: "1.0.6",
+        version: "1.0.7",
       });
     }
 

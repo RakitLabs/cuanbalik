@@ -97,6 +97,21 @@ if(selectedMarket==="shopee"){
   wrapped.searchParams.set("sub_id",subId);
   trackingDestination=wrapped.toString();
 }
+if(selectedMarket==="lazada"){
+  // Experimental Lazada URL rewrite: preserves product URL and adds the two
+  // SubID fields verified in the user's manual affiliate-converter examples.
+  // Lazada's signed exlaz/laz_token are not generated here; attribution must
+  // be verified in the affiliate report before this path is treated as proven.
+  if(destination.hostname!=="lazada.co.id"&&!destination.hostname.endsWith(".lazada.co.id"))throw new Error("Gunakan URL produk Lazada Indonesia yang sudah berupa halaman produk.");
+  if(!/^\/products\/pdp-/i.test(destination.pathname))throw new Error("Link pendek Lazada belum didukung otomatis. Buka link produk panjang terlebih dahulu.");
+  const memberUid=session.user.id;
+  for(const key of ["sub_id1","sub_aff_id","affiliate_id","from_affiliate","t","exlaz","laz_token","dsource","laz_share_info"])destination.searchParams.delete(key);
+  destination.searchParams.set("from_affiliate","1");
+  destination.searchParams.set("t","pdp");
+  destination.searchParams.set("sub_id1",memberUid);
+  destination.searchParams.set("sub_aff_id","NatusERP");
+  trackingDestination=destination.toString();
+}
 const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:selectedMarket,p_original_url:trackingDestination});
 if(error)throw error;
 const row=Array.isArray(data)?data[0]:data;

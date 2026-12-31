@@ -83,6 +83,41 @@ export default {
       });
     }
 
+    if (request.method === "POST" && url.pathname === "/resolve/lazada") {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Invalid JSON body" }, 400);
+      }
+
+      const source = safeDestination(body?.url, "lazada");
+      if (!source || source.port !== "") {
+        return json({ error: "URL Lazada HTTPS tidak valid" }, 400);
+      }
+
+      try {
+        const response = await fetch(source.toString(), {
+          method: "GET",
+          redirect: "follow",
+          headers: {
+            "user-agent": "Mozilla/5.0 (compatible; CuanBalikLinkResolver/1.0)",
+            "accept": "text/html,application/xhtml+xml",
+          },
+        });
+        const finalUrl = safeDestination(response.url || source.toString(), "lazada");
+        try { await response.body?.cancel(); } catch {}
+        if (!response.ok || !finalUrl || finalUrl.port !== "" ||
+            !(finalUrl.hostname === "lazada.co.id" || finalUrl.hostname.endsWith(".lazada.co.id")) ||
+            !/^\\/products\\//i.test(finalUrl.pathname)) {
+          return json({ error: "Link pendek tidak mengarah ke halaman produk Lazada Indonesia." }, 422);
+        }
+        return json({ destination_url: finalUrl.toString() });
+      } catch {
+        return json({ error: "Gagal membuka link pendek Lazada. Coba salin ulang link dari Lazada." }, 502);
+      }
+    }
+
     if (request.method !== "GET" && request.method !== "HEAD") {
       return json({ error: "Method not allowed" }, 405);
     }

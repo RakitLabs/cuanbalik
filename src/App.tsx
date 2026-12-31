@@ -75,7 +75,29 @@ const host=destination.hostname.toLowerCase();
 const domains:Record<SmartMarket,string[]>={shopee:["shopee.co.id","s.shopee.co.id","shp.ee","id.shp.ee","shope.ee"],lazada:["lazada.co.id","s.lazada.co.id","lazada.com","lzd.co"],blibli:["blibli.com","blib.li","blibli.onelink.me"],tiktok:["tiktok.com","www.tiktok.com","shop.tiktok.com","vt.tiktok.com","vm.tiktok.com","vt.tokopedia.com","tk.tokopedia.com"]};
 const allowed=domains[selectedMarket].some(domain=>selectedMarket==="tiktok"?host===domain:(host===domain||host.endsWith("."+domain)));
 if(!allowed)throw new Error("Domain URL tidak sesuai marketplace yang dipilih.");
-const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:selectedMarket,p_original_url:destination.toString()});
+let trackingDestination=destination.toString();
+if(selectedMarket==="shopee"){
+  const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\/$/,"");
+  const resolveResponse=await fetch(base+"/resolve/shopee",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:destination.toString()})});
+  const resolved=await resolveResponse.json().catch(()=>null);
+  if(!resolveResponse.ok||!resolved?.destination_url)throw new Error(resolved?.error||"Link Shopee belum bisa di-resolve menjadi halaman produk.");
+  const productUrl=new URL(resolved.destination_url);
+  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname.endsWith(".shopee.co.id")))throw new Error("Tujuan akhir bukan halaman resmi Shopee Indonesia.");
+  for(const key of [...productUrl.searchParams.keys()]){
+    if(key==="affiliate_id"||key==="sub_id"||key==="uls_trackid"||key.toLowerCase().startsWith("utm_"))productUrl.searchParams.delete(key);
+  }
+  const affiliateId=String(import.meta.env.VITE_SHOPEE_AFFILIATE_ID||"11393331057").trim();
+  if(!/^\d{6,20}$/.test(affiliateId))throw new Error("Konfigurasi Shopee Affiliate ID tidak valid.");
+  const memberCode=String(profile?.referral_code||"").replace(/[^a-z0-9]/gi,"").toLowerCase()||session.user.id.replace(/-/g,"").slice(0,10);
+  const linkCode=crypto.randomUUID().replace(/-/g,"").slice(0,8);
+  const subId="cb-"+memberCode+"-"+linkCode+"-cuanbalik-smartlink";
+  const wrapped=new URL("https://s.shopee.co.id/an_redir");
+  wrapped.searchParams.set("origin_link",productUrl.toString());
+  wrapped.searchParams.set("affiliate_id",affiliateId);
+  wrapped.searchParams.set("sub_id",subId);
+  trackingDestination=wrapped.toString();
+}
+const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:selectedMarket,p_original_url:trackingDestination});
 if(error)throw error;
 const row=Array.isArray(data)?data[0]:data;
 if(!row?.tracking_token||!/^cb_[a-f0-9]{32}$/.test(row.tracking_token))throw new Error("Token tracking tidak valid dari Supabase.");

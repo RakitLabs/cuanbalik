@@ -83,17 +83,38 @@ export default {
       });
     }
 
-    if (request.method === "POST" && url.pathname === "/resolve/lazada") {
+    if (url.pathname === "/resolve/lazada") {
+      const origin = request.headers.get("origin") || "";
+      const allowedOrigin =
+        origin === "https://cuanbalik.vercel.app" ||
+        origin === "https://fixkembalian.vercel.app" ||
+        /^https:\/\/[a-z0-9-]+-rakit-labs\.vercel\.app$/.test(origin);
+      const corsHeaders = allowedOrigin ? {
+        "access-control-allow-origin": origin,
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "access-control-max-age": "86400",
+        "vary": "Origin",
+      } : {};
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: corsHeaders });
+      }
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+      const corsJson = (data, status = 200) => new Response(JSON.stringify(data), {
+        status,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...corsHeaders },
+      });
+
       let body;
       try {
         body = await request.json();
       } catch {
-        return json({ error: "Invalid JSON body" }, 400);
+        return corsJson({ error: "Invalid JSON body" }, 400);
       }
 
       const source = safeDestination(body?.url, "lazada");
       if (!source || source.port !== "") {
-        return json({ error: "URL Lazada HTTPS tidak valid" }, 400);
+        return corsJson({ error: "URL Lazada HTTPS tidak valid" }, 400);
       }
 
       try {
@@ -110,11 +131,11 @@ export default {
         if (!response.ok || !finalUrl || finalUrl.port !== "" ||
             !(finalUrl.hostname === "lazada.co.id" || finalUrl.hostname.endsWith(".lazada.co.id")) ||
             !finalUrl.pathname.startsWith("/products/")) {
-          return json({ error: "Link pendek tidak mengarah ke halaman produk Lazada Indonesia." }, 422);
+          return corsJson({ error: "Link pendek tidak mengarah ke halaman produk Lazada Indonesia." }, 422);
         }
-        return json({ destination_url: finalUrl.toString() });
+        return corsJson({ destination_url: finalUrl.toString() });
       } catch {
-        return json({ error: "Gagal membuka link pendek Lazada. Coba salin ulang link dari Lazada." }, 502);
+        return corsJson({ error: "Gagal membuka link pendek Lazada. Coba salin ulang link dari Lazada." }, 502);
       }
     }
 

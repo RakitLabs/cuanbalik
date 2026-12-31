@@ -77,19 +77,22 @@ const allowed=domains[selectedMarket].some(domain=>selectedMarket==="tiktok"?hos
 if(!allowed)throw new Error("Domain URL tidak sesuai marketplace yang dipilih.");
 let trackingDestination=destination.toString();
 if(selectedMarket==="shopee"){
-  // Support both canonical product URLs and Shopee short share URLs.
-  // Short links are kept as origin_link so Shopee resolves its own short code
-  // inside the affiliate redirect; the browser must not fetch them cross-origin.
+  // Resolve Shopee short links BEFORE affiliate wrapping. Wrapping an opaque
+  // short link can preserve the original publisher's hidden attribution.
   const isShortHost=["s.shopee.co.id","shp.ee","id.shp.ee","shope.ee"].includes(host);
-  const productUrl=new URL(destination.toString());
+  let productUrl=new URL(destination.toString());
   if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname==="www.shopee.co.id"||isShortHost))throw new Error("URL harus berasal dari Shopee Indonesia.");
   if(isShortHost){
     if(!/^\/[A-Za-z0-9_-]{5,80}\/?$/.test(productUrl.pathname))throw new Error("Format link pendek Shopee tidak valid.");
-  }else{
-    const sharePath=productUrl.pathname.match(/^\/opaanlp\/(\d+)\/(\d+)\/?$/i);
-    if(sharePath)productUrl.pathname="/product/"+sharePath[1]+"/"+sharePath[2];
-    if(!/^\/product\/\d+\/\d+\/?$/i.test(productUrl.pathname))throw new Error("URL Shopee harus mengarah ke halaman produk yang valid.");
+    const routerBase=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\/$/,"");
+    const response=await fetch(routerBase+"/resolve/shopee",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:productUrl.toString()})});
+    const resolved=await response.json().catch(()=>null);
+    if(!response.ok||!resolved?.destination_url)throw new Error(resolved?.error||"Link pendek Shopee belum berhasil diubah menjadi URL produk.");
+    try{productUrl=new URL(resolved.destination_url);}catch{throw new Error("Shopee mengembalikan URL produk yang tidak valid.");}
   }
+  const sharePath=productUrl.pathname.match(/^\/opaanlp\/(\d+)\/(\d+)\/?$/i);
+  if(sharePath)productUrl.pathname="/product/"+sharePath[1]+"/"+sharePath[2];
+  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname==="www.shopee.co.id")||!/^\/product\/\d+\/\d+\/?$/i.test(productUrl.pathname))throw new Error("URL Shopee harus mengarah ke halaman produk yang valid.");
 
   // Remove inherited affiliate attribution before applying CuanBalik's
   // Master Affiliate ID and member-specific SubID.

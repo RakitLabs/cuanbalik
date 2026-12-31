@@ -108,8 +108,7 @@ if(selectedMarket==="shopee"){
   // Use the exact proven Shopee an_redir format, with the authenticated
   // Supabase member UID embedded in SubID for report reconciliation.
   const memberId=session.user.id;
-  const linkCode=crypto.randomUUID().replace(/-/g,"").slice(0,8);
-  const subId="CuanBalik-"+memberId+"-"+linkCode;
+  const subId="CuanBalik-"+memberId;
   const wrapped=new URL("https://s.shopee.co.id/an_redir");
   wrapped.searchParams.set("origin_link",productUrl.toString());
   wrapped.searchParams.set("affiliate_id",affiliateId);

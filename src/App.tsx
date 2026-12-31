@@ -77,12 +77,15 @@ const allowed=domains[selectedMarket].some(domain=>selectedMarket==="tiktok"?hos
 if(!allowed)throw new Error("Domain URL tidak sesuai marketplace yang dipilih.");
 let trackingDestination=destination.toString();
 if(selectedMarket==="shopee"){
-  const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\/$/,"");
-  const resolveResponse=await fetch(base+"/resolve/shopee",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:destination.toString()})});
-  const resolved=await resolveResponse.json().catch(()=>null);
-  if(!resolveResponse.ok||!resolved?.destination_url)throw new Error(resolved?.error||"Link Shopee belum bisa di-resolve menjadi halaman produk.");
-  const productUrl=new URL(resolved.destination_url);
-  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname.endsWith(".shopee.co.id")))throw new Error("Tujuan akhir bukan halaman resmi Shopee Indonesia.");
+  // Follow the proven FixKembalian/Shopee an_redir flow directly.
+  // Normalize Shopee's affiliate share path to its canonical product path;
+  // do not depend on a resolver endpoint or follow an affiliate redirect.
+  const productUrl=new URL(destination.toString());
+  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname==="www.shopee.co.id"))throw new Error("URL harus berasal dari Shopee Indonesia.");
+  const sharePath=productUrl.pathname.match(/^\/opaanlp\/(\d+)\/(\d+)\/?$/i);
+  if(sharePath)productUrl.pathname="/product/"+sharePath[1]+"/"+sharePath[2];
+  if(!/^\/product\/\d+\/\d+\/?$/i.test(productUrl.pathname))throw new Error("URL Shopee harus mengarah ke halaman produk yang valid.");
+
   // Remove attribution inherited from the source/short link before applying
   // CuanBalik's verified Master Affiliate ID and the member-specific SubID.
   // In particular, mmp_pid can carry a different an_... publisher ID and

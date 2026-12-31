@@ -109,7 +109,7 @@ export default {
         try { await response.body?.cancel(); } catch {}
         if (!response.ok || !finalUrl || finalUrl.port !== "" ||
             !(finalUrl.hostname === "lazada.co.id" || finalUrl.hostname.endsWith(".lazada.co.id")) ||
-            !/^\\/products\\//i.test(finalUrl.pathname)) {
+            !finalUrl.pathname.startsWith("/products/")) {
           return json({ error: "Link pendek tidak mengarah ke halaman produk Lazada Indonesia." }, 422);
         }
         return json({ destination_url: finalUrl.toString() });

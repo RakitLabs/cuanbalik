@@ -106,7 +106,7 @@ if(selectedMarket==="shopee"){
       normalized.startsWith("utm_")
     )productUrl.searchParams.delete(key);
   }
-  const affiliateId=String(import.meta.env.VITE_SHOPEE_AFFILIATE_ID||"11393331057").trim();
+  const affiliateId="11393331057"; // CuanBalik Master Affiliate ID; ignore stale Vercel env overrides.
   if(!/^\d{6,20}$/.test(affiliateId))throw new Error("Konfigurasi Shopee Affiliate ID tidak valid.");
   const memberId=session.user.id;
   const subId="CuanBalik-"+memberId;

@@ -83,8 +83,22 @@ if(selectedMarket==="shopee"){
   if(!resolveResponse.ok||!resolved?.destination_url)throw new Error(resolved?.error||"Link Shopee belum bisa di-resolve menjadi halaman produk.");
   const productUrl=new URL(resolved.destination_url);
   if(productUrl.protocol!=="https:"||!(productUrl.hostname==="shopee.co.id"||productUrl.hostname.endsWith(".shopee.co.id")))throw new Error("Tujuan akhir bukan halaman resmi Shopee Indonesia.");
+  // Remove attribution inherited from the source/short link before applying
+  // CuanBalik's verified Master Affiliate ID and the member-specific SubID.
+  // In particular, mmp_pid can carry a different an_... publisher ID and
+  // override the intended Master attribution after Shopee redirects.
   for(const key of [...productUrl.searchParams.keys()]){
-    if(key==="affiliate_id"||key==="sub_id"||key==="uls_trackid"||key.toLowerCase().startsWith("utm_"))productUrl.searchParams.delete(key);
+    const normalized=key.toLowerCase();
+    if(
+      normalized==="affiliate_id"||
+      normalized==="mmp_pid"||
+      normalized==="sub_id"||
+      /^sub_id[1-6]$/.test(normalized)||
+      normalized==="sub_aff_id"||
+      normalized==="from_affiliate"||
+      normalized==="uls_trackid"||
+      normalized.startsWith("utm_")
+    )productUrl.searchParams.delete(key);
   }
   const affiliateId=String(import.meta.env.VITE_SHOPEE_AFFILIATE_ID||"11393331057").trim();
   if(!/^\d{6,20}$/.test(affiliateId))throw new Error("Konfigurasi Shopee Affiliate ID tidak valid.");

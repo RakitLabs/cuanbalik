@@ -98,19 +98,22 @@ if(selectedMarket==="shopee"){
   trackingDestination=wrapped.toString();
 }
 if(selectedMarket==="lazada"){
-  // Experimental Lazada URL rewrite: preserves product URL and adds the two
-  // SubID fields verified in the user's manual affiliate-converter examples.
-  // Lazada's signed exlaz/laz_token are not generated here; attribution must
-  // be verified in the affiliate report before this path is treated as proven.
-  if(destination.hostname!=="lazada.co.id"&&!destination.hostname.endsWith(".lazada.co.id"))throw new Error("Gunakan URL produk Lazada Indonesia yang sudah berupa halaman produk.");
-  if(!/^\/products\/pdp-/i.test(destination.pathname))throw new Error("Link pendek Lazada belum didukung otomatis. Buka link produk panjang terlebih dahulu.");
-  const memberUid=session.user.id;
-  for(const key of ["sub_id1","sub_aff_id","affiliate_id","from_affiliate","t","exlaz","laz_token","dsource","laz_share_info"])destination.searchParams.delete(key);
-  destination.searchParams.set("from_affiliate","1");
-  destination.searchParams.set("t","pdp");
-  destination.searchParams.set("sub_id1",memberUid);
-  destination.searchParams.set("sub_aff_id","NatusERP");
-  trackingDestination=destination.toString();
+  // Accept normal Lazada product URLs and resolve Lazada short links through the Worker.
+  const base=(import.meta.env.VITE_ROUTER_BASE_URL||"https://cuanbalik-router.cuanbalik.workers.dev").replace(/\/$/,"");
+  let productUrl=destination;
+  if(!/^\/products\//i.test(productUrl.pathname)){
+    const resolveResponse=await fetch(base+"/resolve/lazada",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:destination.toString()})});
+    const resolved=await resolveResponse.json().catch(()=>null);
+    if(!resolveResponse.ok||!resolved?.destination_url)throw new Error(resolved?.error||"Link Lazada belum bisa dibuka menjadi URL produk.");
+    try{productUrl=new URL(resolved.destination_url);}catch{throw new Error("Lazada mengembalikan URL produk yang tidak valid.");}
+  }
+  if(productUrl.protocol!=="https:"||!(productUrl.hostname==="lazada.co.id"||productUrl.hostname.endsWith(".lazada.co.id"))||!/^\/products\//i.test(productUrl.pathname))throw new Error("Link harus mengarah ke halaman produk Lazada Indonesia.");
+  for(const key of ["sub_id1","sub_aff_id","affiliate_id","from_affiliate","t","exlaz","laz_token","dsource","laz_share_info"])productUrl.searchParams.delete(key);
+  productUrl.searchParams.set("from_affiliate","1");
+  productUrl.searchParams.set("t","pdp");
+  productUrl.searchParams.set("sub_id1",session.user.id);
+  productUrl.searchParams.set("sub_aff_id","NatusERP");
+  trackingDestination=productUrl.toString();
 }
 const {data,error}=await supabase.rpc("create_tracking_click",{p_marketplace:selectedMarket,p_original_url:trackingDestination});
 if(error)throw error;
